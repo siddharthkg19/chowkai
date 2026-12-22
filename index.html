@@ -1,0 +1,2097 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ChowkAI — Voice Business Co-Founder</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', '"Noto Sans Devanagari"', 'sans-serif'],
+            mono: ['"IBM Plex Mono"', 'monospace'],
+          },
+          colors: {
+            cotton: '#F6F2EA',
+            ink: '#1A1714',
+            inkSub: '#5F584F',
+            inkMuted: '#857D72',
+            rule: '#DDD6C9',
+            risk: { DEFAULT: '#B4361E', bg: '#FDF1EE', border: '#EBC4BB' },
+            amberCard: { DEFAULT: '#945B05', bg: '#FDF7E8', border: '#E7D29A' },
+            safe: { DEFAULT: '#1B6540', bg: '#EEF6F1', border: '#B7D9C5' },
+            indigoCard: { DEFAULT: '#1E3A68', bg: '#EFF3F9', border: '#C2D1E6' },
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    body {
+      background-color: #F6F2EA;
+      color: #1A1714;
+      font-family: 'Plus Jakarta Sans', 'Noto Sans Devanagari', sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Calm pulse ring for active microphone */
+    @keyframes calmPulse {
+      0% { transform: scale(1); opacity: 0.45; }
+      70% { transform: scale(1.28); opacity: 0; }
+      100% { transform: scale(1.28); opacity: 0; }
+    }
+    .mic-pulse-ring {
+      animation: calmPulse 1.6s cubic-bezier(0.24, 0, 0.38, 1) infinite;
+    }
+
+    /* Tactile ledger range sliders */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 5px;
+      background: #DDD6C9;
+      border-radius: 999px;
+      outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #1A1714;
+      cursor: pointer;
+      border: 2px solid #FFFFFF;
+    }
+
+    /* Clean print-only stylesheet for the official application packet */
+    @media print {
+      body { background: #FFFFFF !important; }
+      body * { visibility: hidden; }
+      #official-draft-sheet, #official-draft-sheet * { visibility: visible; }
+      #official-draft-sheet {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100%;
+        border: 1px solid #1A1714 !important;
+        padding: 20px !important;
+      }
+      .no-print { display: none !important; }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- ==================== STICKY HEADER ==================== -->
+  <header class="sticky top-0 z-30 bg-white border-b border-rule">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <!-- Brand: Geometric 4-way Chowk mark + Wordmark -->
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-9 h-9 rounded-md border border-rule bg-cotton flex items-center justify-center shrink-0" aria-hidden="true">
+          <svg class="w-5 h-5 text-ink" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+            <path d="M12 2v7M12 15v7M2 12h7M15 12h7" stroke-linecap="square" />
+            <rect x="9.5" y="9.5" width="5" height="5" fill="#B4361E" stroke="#B4361E" />
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-lg font-bold tracking-tight text-ink leading-none">ChowkAI</h1>
+          <p id="header-subtitle" class="text-xs text-inkSub mt-1 truncate">Voice Business Co-Founder</p>
+        </div>
+      </div>
+
+      <!-- Right Controls: City/Pin Selector + Language Toggle -->
+      <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+        <label for="city-selector" class="sr-only">Select City</label>
+        <select id="city-selector" onchange="onCityChange(this.value)" class="h-9 rounded-md border border-rule bg-cotton px-2.5 sm:px-3 text-xs sm:text-sm font-mono text-ink focus:outline-none focus:border-ink">
+          <option value="jaipur">Jaipur (302001)</option>
+          <option value="indore">Indore (452001)</option>
+          <option value="surat">Surat (395001)</option>
+          <option value="lucknow">Lucknow (226001)</option>
+        </select>
+
+        <!-- Segmented Language Toggle -->
+        <div class="inline-flex h-9 rounded-md border border-rule bg-cotton p-0.5" role="group" aria-label="Language">
+          <button id="lang-btn-hi" onclick="setLanguage('hi')" class="px-2.5 sm:px-3 text-xs sm:text-sm font-medium rounded transition-colors">
+            हिन्दी
+          </button>
+          <button id="lang-btn-en" onclick="setLanguage('en')" class="px-2.5 sm:px-3 text-xs sm:text-sm font-medium rounded transition-colors">
+            English
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Clean 3-Tab Horizontal Workspace Navigation -->
+    <nav class="border-t border-rule bg-white">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 grid grid-cols-3 gap-0">
+        <button id="nav-tab-1" onclick="switchTab(1)" class="py-3 px-2 sm:px-4 text-center sm:text-left border-b-2 transition-colors">
+          <span class="font-mono text-xs mr-1.5 opacity-75">01</span>
+          <span class="text-xs sm:text-sm font-semibold" data-i18n="tab1">5-Min Stress Test</span>
+        </button>
+        <button id="nav-tab-2" onclick="switchTab(2)" class="py-3 px-2 sm:px-4 text-center sm:text-left border-b-2 transition-colors">
+          <span class="font-mono text-xs mr-1.5 opacity-75">02</span>
+          <span class="text-xs sm:text-sm font-semibold" data-i18n="tab2">Voice to Forms</span>
+        </button>
+        <button id="nav-tab-3" onclick="switchTab(3)" class="py-3 px-2 sm:px-4 text-center sm:text-left border-b-2 transition-colors">
+          <span class="font-mono text-xs mr-1.5 opacity-75">03</span>
+          <span class="text-xs sm:text-sm font-semibold" data-i18n="tab3">Local Network</span>
+        </button>
+      </div>
+    </nav>
+  </header>
+
+  <!-- ==================== MAIN WORKSPACE ==================== -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
+
+    <!-- ========================================================== -->
+    <!-- TAB 1: 5-MINUTE ADVERSARIAL STRESS TEST                    -->
+    <!-- ========================================================== -->
+    <section id="panel-1" class="space-y-6">
+
+      <!-- 1. Voice Input & Preset Card -->
+      <div class="bg-white border border-rule rounded-lg p-5 sm:p-7">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3 pb-5 border-b border-rule">
+          <div>
+            <p class="font-mono text-xs uppercase tracking-wider text-risk font-medium" data-i18n="t1Eyebrow">01 · Pre-Launch Assessment</p>
+            <h2 class="text-xl sm:text-2xl font-bold text-ink mt-1" data-i18n="t1Title">Speak Your Business Idea Before Spending ₹1</h2>
+            <p class="text-sm text-inkSub mt-1" data-i18n="t1Sub">Tap the microphone and speak in Hindi, Hinglish, or English — or choose a local business example below.</p>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <span id="mic-status-pill" class="font-mono text-xs px-2.5 py-1 rounded border border-rule bg-cotton text-inkSub">Mic Ready</span>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 pt-6 items-center">
+          <!-- Terracotta Microphone Control -->
+          <div class="lg:col-span-4 flex flex-col items-center justify-center p-6 rounded-lg bg-cotton border border-rule">
+            <div class="relative flex items-center justify-center">
+              <span id="mic-pulse" class="hidden absolute w-24 h-24 rounded-full bg-risk mic-pulse-ring"></span>
+              <button id="main-mic-btn" onclick="toggleSpeechRecognition('main')" class="relative z-10 w-20 h-20 rounded-full bg-risk hover:bg-[#992C17] text-white flex items-center justify-center transition-colors focus:outline-none focus:ring-4 focus:ring-risk-border" aria-label="Speak Idea">
+                <svg class="w-8 h-8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                  <rect x="9" y="2" width="6" height="11" rx="3" />
+                  <path d="M5 10a7 7 0 0 0 14 0" stroke-linecap="round" />
+                  <path d="M12 17v4M8 21h8" stroke-linecap="round" />
+                </svg>
+              </button>
+            </div>
+            <p id="mic-label" class="mt-3.5 text-sm font-semibold text-ink" data-i18n="tapToSpeak">Tap to Speak Idea</p>
+            <p id="mic-fallback-note" class="mt-1 text-xs text-inkMuted text-center font-mono">hi-IN / en-IN</p>
+          </div>
+
+          <!-- Transcript + 4 Presets -->
+          <div class="lg:col-span-8 space-y-4">
+            <div>
+              <label for="idea-input" class="block font-mono text-xs uppercase tracking-wider text-inkSub mb-1.5" data-i18n="transcriptLabel">
+                Spoken Idea (Editable)
+              </label>
+              <textarea id="idea-input" rows="3" class="w-full rounded-md border border-rule bg-cotton px-3.5 py-2.5 text-sm sm:text-base text-ink focus:bg-white focus:border-ink focus:outline-none" placeholder="Speak or type your business idea, capital, and price..."></textarea>
+            </div>
+
+            <div>
+              <p class="font-mono text-xs uppercase tracking-wider text-inkSub mb-2" data-i18n="presetsLabel">
+                Quick-Tap Founder Examples
+              </p>
+              <div id="preset-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <!-- Populated dynamically -->
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+              <div class="text-xs text-inkSub">
+                <span data-i18n="detectedTradeLabel">Detected Trade:</span>
+                <span id="detected-trade-tag" class="font-mono font-medium text-ink ml-1">Home Tiffin Service</span>
+              </div>
+              <button onclick="runStressTest()" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 rounded-md bg-ink hover:bg-[#2E2924] text-white text-sm font-semibold transition-colors">
+                <span data-i18n="runTestBtn">Run 5-Minute Stress Test</span>
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                  <path d="M5 12h14M13 6l6 6-6 6" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2. Local City Benchmark Strip -->
+      <div class="bg-white border border-rule rounded-lg overflow-hidden">
+        <div class="px-5 py-3 bg-cotton border-b border-rule flex flex-wrap items-center justify-between gap-2">
+          <span class="font-mono text-xs uppercase tracking-wider font-semibold text-ink" data-i18n="benchmarkHeader">
+            Local City Benchmark Ledger
+          </span>
+          <span id="benchmark-location-label" class="font-mono text-xs text-inkSub">Jaipur (302001) · Home Tiffin</span>
+        </div>
+        <div id="benchmark-strip" class="grid grid-cols-2 md:grid-cols-4 divide-y md:divide-y-0 md:divide-x divide-rule">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+
+      <!-- 3. Three Local Critics + Readiness Meter -->
+      <div class="space-y-3">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h3 class="text-lg font-bold text-ink" data-i18n="criticsTitle">Three Local Critics Challenging Your Numbers</h3>
+            <p class="text-xs sm:text-sm text-inkSub" data-i18n="criticsSub">Listen to each objection and answer it to raise your launch readiness score.</p>
+          </div>
+          <!-- Readiness Score Meter -->
+          <div class="flex items-center gap-3 bg-white border border-rule rounded-md px-3.5 py-2 shrink-0">
+            <span class="text-xs font-medium text-inkSub" data-i18n="readinessLabel">Readiness</span>
+            <div class="w-24 h-2 bg-cotton rounded-full overflow-hidden border border-rule">
+              <div id="readiness-bar" class="h-full bg-safe transition-all duration-300" style="width: 58%;"></div>
+            </div>
+            <span id="readiness-score" class="font-mono text-sm font-semibold text-ink">58/100</span>
+          </div>
+        </div>
+
+        <div id="critics-grid" class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+
+      <!-- 4. Colour-Coded Next-Day Action Cards -->
+      <div class="space-y-4">
+        <div>
+          <p class="font-mono text-xs uppercase tracking-wider text-safe font-medium" data-i18n="actionEyebrow">Colour-Coded Action Cards</p>
+          <h3 class="text-lg sm:text-xl font-bold text-ink" data-i18n="actionTitle">What to Fix Before Tomorrow Morning</h3>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <!-- RED CARD -->
+          <div class="bg-risk-bg border border-risk-border rounded-lg p-5">
+            <div class="flex items-center justify-between gap-2 pb-3 border-b border-risk-border mb-3">
+              <div class="flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-full bg-risk"></span>
+                <span class="font-mono text-xs font-semibold uppercase tracking-wider text-risk" data-i18n="redCardTitle">Red Card · Stop &amp; Fix First</span>
+              </div>
+              <button onclick="speakCard('red')" class="text-xs font-medium px-2.5 py-1 rounded border border-risk-border bg-white text-risk hover:bg-risk-bg transition-colors" data-i18n="listenBtn">Listen</button>
+            </div>
+            <ul id="red-list" class="space-y-2.5 text-sm text-ink"></ul>
+          </div>
+
+          <!-- AMBER CARD -->
+          <div class="bg-amberCard-bg border border-amberCard-border rounded-lg p-5">
+            <div class="flex items-center justify-between gap-2 pb-3 border-b border-amberCard-border mb-3">
+              <div class="flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-full bg-amberCard"></span>
+                <span class="font-mono text-xs font-semibold uppercase tracking-wider text-amberCard" data-i18n="amberCardTitle">Amber Card · Cost Reductions</span>
+              </div>
+              <button onclick="speakCard('amber')" class="text-xs font-medium px-2.5 py-1 rounded border border-amberCard-border bg-white text-amberCard hover:bg-amberCard-bg transition-colors" data-i18n="listenBtn">Listen</button>
+            </div>
+            <ul id="amber-list" class="space-y-2.5 text-sm text-ink"></ul>
+          </div>
+        </div>
+
+        <!-- GREEN CARD -->
+        <div class="bg-safe-bg border border-safe-border rounded-lg p-5">
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-safe-border mb-3">
+            <div class="flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-safe"></span>
+              <span class="font-mono text-xs font-semibold uppercase tracking-wider text-safe" data-i18n="greenCardTitle">Green Card · Tomorrow Morning's Action List</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <span id="checklist-progress" class="font-mono text-xs text-safe font-medium">0 / 4 Done</span>
+              <button onclick="speakCard('green')" class="text-xs font-medium px-2.5 py-1 rounded border border-safe-border bg-white text-safe hover:bg-safe-bg transition-colors" data-i18n="listenBtn">Listen</button>
+            </div>
+          </div>
+          <div id="green-checklist" class="grid grid-cols-1 md:grid-cols-2 gap-2.5"></div>
+        </div>
+      </div>
+
+      <!-- 5. Interactive Unit Economics & Daily Break-Even Ledger -->
+      <div class="bg-white border border-rule rounded-lg p-5 sm:p-6 space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 border-b border-rule">
+          <div>
+            <p class="font-mono text-xs uppercase tracking-wider text-inkSub" data-i18n="ledgerEyebrow">Interactive Cash-Flow Ledger</p>
+            <h3 class="text-lg font-bold text-ink" data-i18n="ledgerTitle">Unit Economics &amp; Daily Break-Even Calculator</h3>
+          </div>
+          <div id="viability-badge" class="font-mono text-xs font-semibold px-3 py-1 rounded border bg-safe-bg text-safe border-safe-border">
+            HEALTHY MARGIN
+          </div>
+        </div>
+
+        <!-- 5 Numeric + Range Inputs -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+          <div class="p-3 rounded-md bg-cotton border border-rule">
+            <label class="block text-xs text-inkSub mb-1" data-i18n="ueSellPrice">Selling Price / Unit (₹)</label>
+            <input id="ue-sell-num" type="number" min="10" max="5000" value="85" oninput="syncUE('sell', this.value)" class="w-full font-mono text-base font-semibold bg-white border border-rule rounded px-2 py-1 text-ink mb-2" />
+            <input id="ue-sell-range" type="range" min="10" max="1500" value="85" oninput="syncUE('sell', this.value)" class="w-full" />
+          </div>
+
+          <div class="p-3 rounded-md bg-cotton border border-rule">
+            <label class="block text-xs text-inkSub mb-1" data-i18n="ueDirectCost">Material + Pack / Unit (₹)</label>
+            <input id="ue-cost-num" type="number" min="5" max="4000" value="54" oninput="syncUE('cost', this.value)" class="w-full font-mono text-base font-semibold bg-white border border-rule rounded px-2 py-1 text-ink mb-2" />
+            <input id="ue-cost-range" type="range" min="5" max="1200" value="54" oninput="syncUE('cost', this.value)" class="w-full" />
+          </div>
+
+          <div class="p-3 rounded-md bg-cotton border border-rule">
+            <label class="block text-xs text-inkSub mb-1" data-i18n="ueFixed">Monthly Fixed Cost (₹)</label>
+            <input id="ue-fixed-num" type="number" min="500" max="100000" step="500" value="11000" oninput="syncUE('fixed', this.value)" class="w-full font-mono text-base font-semibold bg-white border border-rule rounded px-2 py-1 text-ink mb-2" />
+            <input id="ue-fixed-range" type="range" min="1000" max="50000" step="500" value="11000" oninput="syncUE('fixed', this.value)" class="w-full" />
+          </div>
+
+          <div class="p-3 rounded-md bg-cotton border border-rule">
+            <label class="block text-xs text-inkSub mb-1" data-i18n="ueDailyUnits">Expected Sales / Day</label>
+            <input id="ue-units-num" type="number" min="1" max="500" value="28" oninput="syncUE('units', this.value)" class="w-full font-mono text-base font-semibold bg-white border border-rule rounded px-2 py-1 text-ink mb-2" />
+            <input id="ue-units-range" type="range" min="1" max="150" value="28" oninput="syncUE('units', this.value)" class="w-full" />
+          </div>
+
+          <div class="p-3 rounded-md bg-cotton border border-rule">
+            <label class="block text-xs text-inkSub mb-1" data-i18n="ueCapital">Starting Capital (₹)</label>
+            <input id="ue-cap-num" type="number" min="5000" max="2000000" step="5000" value="45000" oninput="syncUE('cap', this.value)" class="w-full font-mono text-base font-semibold bg-white border border-rule rounded px-2 py-1 text-ink mb-2" />
+            <input id="ue-cap-range" type="range" min="10000" max="500000" step="5000" value="45000" oninput="syncUE('cap', this.value)" class="w-full" />
+          </div>
+        </div>
+
+        <!-- Monospace KPI Grid -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 pt-2">
+          <div class="p-4 rounded-md border border-rule bg-cotton">
+            <div class="text-xs text-inkSub" data-i18n="kpiMargin">Margin per Unit</div>
+            <div id="kpi-margin-val" class="font-mono text-xl font-bold text-ink mt-1">₹31 (36.5%)</div>
+          </div>
+          <div class="p-4 rounded-md border border-rule bg-cotton">
+            <div class="text-xs text-inkSub" data-i18n="kpiBreakEven">Daily Break-Even Units</div>
+            <div id="kpi-breakeven-val" class="font-mono text-xl font-bold text-ink mt-1">14 units/day</div>
+          </div>
+          <div class="p-4 rounded-md border border-safe-border bg-safe-bg">
+            <div class="text-xs text-safe font-medium" data-i18n="kpiNetProfit">Monthly Net Profit (26 days)</div>
+            <div id="kpi-netprofit-val" class="font-mono text-xl font-bold text-safe mt-1">₹11,568</div>
+          </div>
+          <div class="p-4 rounded-md border border-indigoCard-border bg-indigoCard-bg">
+            <div class="text-xs text-indigoCard font-medium" data-i18n="kpiPayback">Capital Payback Period</div>
+            <div id="kpi-payback-val" class="font-mono text-xl font-bold text-indigoCard mt-1">3.9 months</div>
+          </div>
+        </div>
+
+        <!-- Viability Bar + Transfer Button -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-2 border-t border-rule">
+          <div class="flex-1 max-w-md">
+            <div class="flex justify-between text-xs font-mono text-inkSub mb-1">
+              <span data-i18n="viabilityLabel">Viability Indicator</span>
+              <span id="viability-text">Healthy Cash Flow</span>
+            </div>
+            <div class="h-2.5 w-full bg-cotton rounded-full overflow-hidden border border-rule">
+              <div id="viability-bar" class="h-full bg-safe transition-all duration-300" style="width: 78%;"></div>
+            </div>
+          </div>
+          <button onclick="transferToForms()" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3 rounded-md bg-indigoCard hover:bg-[#162C50] text-white text-sm font-semibold transition-colors">
+            <span data-i18n="autoFillFormsBtn">Auto-Fill Loan &amp; Registration Forms</span>
+            <span>→</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================== -->
+    <!-- TAB 2: VOICE TO COMPLIANT FORMS (2026 INDIAN SCHEMES)      -->
+    <!-- ========================================================== -->
+    <section id="panel-2" class="hidden space-y-6">
+
+      <!-- Scheme Selector Bar -->
+      <div class="bg-white border border-rule rounded-lg p-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+          <div>
+            <p class="font-mono text-xs uppercase tracking-wider text-indigoCard font-medium" data-i18n="t2Eyebrow">02 · Official Paperwork &amp; Credit</p>
+            <h2 class="text-xl font-bold text-ink mt-0.5" data-i18n="t2Title">Select Government Scheme or Registration (2026 Rules)</h2>
+          </div>
+          <button onclick="importFromStressTest()" class="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-md border border-indigoCard-border bg-indigoCard-bg text-indigoCard text-xs sm:text-sm font-semibold hover:bg-[#E1EAF5] transition-colors">
+            <span data-i18n="importBtn">Import Details from Stress Test</span>
+          </button>
+        </div>
+
+        <div id="scheme-tabs" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+
+      <!-- Two-Column Workspace: Left Voice Q&A | Right Print-Ready Draft -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+        <!-- LEFT COLUMN: Simple Voice Q&A Interview -->
+        <div class="lg:col-span-5 bg-white border border-rule rounded-lg p-5 space-y-4">
+          <div class="pb-3 border-b border-rule">
+            <h3 class="text-base font-bold text-ink" data-i18n="qaTitle">Simple 5-Question Voice Interview</h3>
+            <p class="text-xs text-inkSub mt-0.5" data-i18n="qaSub">Tap the mic next to any question or choose a quick option. No portal jargon.</p>
+          </div>
+
+          <!-- Q1: Founder Name -->
+          <div>
+            <label class="block text-xs font-semibold text-ink mb-1" data-i18n="q1Label">1. Founder Full Name</label>
+            <div class="flex gap-2">
+              <input id="f-name" type="text" value="Sunita Sharma" oninput="updateOfficialDraft()" class="flex-1 rounded-md border border-rule bg-cotton px-3 py-2 text-sm text-ink focus:bg-white focus:border-ink focus:outline-none" />
+              <button onclick="toggleSpeechRecognition('f-name')" class="px-3 rounded-md border border-rule bg-cotton hover:bg-white text-risk" title="Speak Name" aria-label="Speak Name">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                  <rect x="9" y="2" width="6" height="11" rx="3" />
+                  <path d="M5 10a7 7 0 0 0 14 0M12 17v4" stroke-linecap="round" />
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <!-- Q2: Applicant Category -->
+          <div>
+            <label class="block text-xs font-semibold text-ink mb-1.5" data-i18n="q2Label">2. Applicant Category</label>
+            <div class="grid grid-cols-2 gap-2" id="cat-chips">
+              <button onclick="setFormOption('category', 'Women')" data-val="Women" class="cat-chip px-3 py-2 rounded-md border text-xs font-medium text-left">Women Founder</button>
+              <button onclick="setFormOption('category', 'General')" data-val="General" class="cat-chip px-3 py-2 rounded-md border text-xs font-medium text-left">General</button>
+              <button onclick="setFormOption('category', 'SC/ST')" data-val="SC/ST" class="cat-chip px-3 py-2 rounded-md border text-xs font-medium text-left">SC / ST</button>
+              <button onclick="setFormOption('category', 'OBC')" data-val="OBC" class="cat-chip px-3 py-2 rounded-md border text-xs font-medium text-left">OBC / Minority</button>
+            </div>
+          </div>
+
+          <!-- Q3: Area Type -->
+          <div>
+            <label class="block text-xs font-semibold text-ink mb-1.5" data-i18n="q3Label">3. Business Location Type</label>
+            <div class="grid grid-cols-2 gap-2" id="area-chips">
+              <button onclick="setFormOption('area', 'Urban')" data-val="Urban" class="area-chip px-3 py-2 rounded-md border text-xs font-medium text-left">Small Town / Urban</button>
+              <button onclick="setFormOption('area', 'Rural')" data-val="Rural" class="area-chip px-3 py-2 rounded-md border text-xs font-medium text-left">Rural / Tehsil</button>
+            </div>
+          </div>
+
+          <!-- Q4: Capital / Loan Amount Needed -->
+          <div>
+            <label class="block text-xs font-semibold text-ink mb-1" data-i18n="q4Label">4. Capital / Loan Amount Needed (₹)</label>
+            <div class="flex gap-2 mb-2">
+              <input id="f-loan" type="number" value="45000" step="5000" oninput="updateOfficialDraft()" class="flex-1 font-mono rounded-md border border-rule bg-cotton px-3 py-2 text-sm text-ink focus:bg-white focus:border-ink focus:outline-none" />
+              <button onclick="toggleSpeechRecognition('f-loan')" class="px-3 rounded-md border border-rule bg-cotton hover:bg-white text-risk" title="Speak Amount" aria-label="Speak Amount">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                  <rect x="9" y="2" width="6" height="11" rx="3" />
+                  <path d="M5 10a7 7 0 0 0 14 0M12 17v4" stroke-linecap="round" />
+                </svg>
+              </button>
+            </div>
+            <div class="flex flex-wrap gap-1.5">
+              <button onclick="setLoanQuick(50000)" class="font-mono text-[11px] px-2 py-1 rounded border border-rule bg-cotton hover:bg-white">₹50,000</button>
+              <button onclick="setLoanQuick(200000)" class="font-mono text-[11px] px-2 py-1 rounded border border-rule bg-cotton hover:bg-white">₹2,00,000</button>
+              <button onclick="setLoanQuick(500000)" class="font-mono text-[11px] px-2 py-1 rounded border border-rule bg-cotton hover:bg-white">₹5,00,000</button>
+              <button onclick="setLoanQuick(1200000)" class="font-mono text-[11px] px-2 py-1 rounded border border-rule bg-cotton hover:bg-white">₹12,00,000</button>
+            </div>
+          </div>
+
+          <!-- Q5: Monthly Revenue & Premises -->
+          <div>
+            <label class="block text-xs font-semibold text-ink mb-1" data-i18n="q5Label">5. Est. Monthly Sales (₹) &amp; Premises</label>
+            <div class="grid grid-cols-2 gap-2">
+              <input id="f-rev" type="number" value="62000" step="1000" oninput="updateOfficialDraft()" class="font-mono rounded-md border border-rule bg-cotton px-3 py-2 text-sm text-ink focus:bg-white focus:border-ink focus:outline-none" />
+              <select id="f-premises" onchange="updateOfficialDraft()" class="rounded-md border border-rule bg-cotton px-2.5 py-2 text-xs sm:text-sm text-ink focus:bg-white focus:border-ink focus:outline-none">
+                <option value="Home-Based">Home-Based</option>
+                <option value="Rented Shop">Rented Shop</option>
+                <option value="Owned Shop">Owned Shop</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- RIGHT COLUMN: Official Formatted Draft Document (Print-Ready) -->
+        <div id="official-draft-sheet" class="lg:col-span-7 bg-white border border-ink rounded-lg overflow-hidden">
+          <!-- Stationery Header -->
+          <div class="px-5 py-4 bg-indigoCard text-white flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <div id="doc-form-code" class="font-mono text-[11px] uppercase tracking-wider text-slate-300">PMMY · SHISHU TIER DRAFT</div>
+              <h3 id="doc-title" class="text-base sm:text-lg font-bold mt-0.5">PM Mudra Yojana — Application Summary</h3>
+            </div>
+            <span id="doc-tier-badge" class="font-mono text-xs px-2.5 py-1 rounded bg-white text-indigoCard font-semibold">
+              SHISHU (≤ ₹50,000)
+            </span>
+          </div>
+
+          <div class="p-5 space-y-5">
+            <!-- Applicant & NIC Table -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pb-4 border-b border-rule text-sm">
+              <div>
+                <div class="font-mono text-[11px] text-inkMuted uppercase">Applicant &amp; Category</div>
+                <div id="doc-applicant" class="font-semibold text-ink mt-0.5">Sunita Sharma (Women · Urban)</div>
+              </div>
+              <div>
+                <div class="font-mono text-[11px] text-inkMuted uppercase">NIC 5-Digit Code</div>
+                <div id="doc-nic" class="font-mono font-semibold text-indigoCard mt-0.5">56210 — Home Catering</div>
+              </div>
+              <div>
+                <div class="font-mono text-[11px] text-inkMuted uppercase">Location &amp; Premises</div>
+                <div id="doc-location" class="text-ink mt-0.5">Jaipur (302001) · Home-Based</div>
+              </div>
+              <div>
+                <div class="font-mono text-[11px] text-inkMuted uppercase">Scheme Benefit / Fee</div>
+                <div id="doc-benefit" class="font-mono font-semibold text-safe mt-0.5">Collateral-Free · ₹0 Fee</div>
+              </div>
+            </div>
+
+            <!-- 12-Month Projected P&L Summary -->
+            <div>
+              <h4 class="font-mono text-xs uppercase tracking-wider text-inkSub font-semibold mb-2">12-Month Projected P&amp;L Summary</h4>
+              <table class="w-full text-xs sm:text-sm border-collapse border border-rule">
+                <thead class="bg-cotton font-mono text-xs text-inkSub">
+                  <tr>
+                    <th class="text-left py-2 px-3 border-b border-rule">Particulars</th>
+                    <th class="text-right py-2 px-3 border-b border-rule">Monthly (₹)</th>
+                    <th class="text-right py-2 px-3 border-b border-rule">Annual (₹)</th>
+                  </tr>
+                </thead>
+                <tbody id="doc-pnl-body" class="divide-y divide-rule font-mono"></tbody>
+              </table>
+            </div>
+
+            <!-- EMI vs Monthly Surplus Check -->
+            <div id="doc-emi-box" class="p-3.5 rounded-md border flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs sm:text-sm">
+              <!-- Populated dynamically -->
+            </div>
+
+            <!-- Mandatory Document Checklist -->
+            <div>
+              <h4 class="font-mono text-xs uppercase tracking-wider text-inkSub font-semibold mb-2">Mandatory Document Checklist</h4>
+              <ul id="doc-checklist" class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-xs text-ink"></ul>
+            </div>
+
+            <!-- Print & Copy Actions -->
+            <div class="no-print pt-4 border-t border-rule flex flex-wrap gap-2.5">
+              <button onclick="window.print()" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-md bg-ink hover:bg-[#2E2924] text-white text-xs sm:text-sm font-semibold transition-colors">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                  <path d="M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" />
+                  <rect x="6" y="14" width="12" height="8" />
+                </svg>
+                <span data-i18n="printBtn">Print / Save as PDF</span>
+              </button>
+              <button onclick="copyDraftText()" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-md border border-rule bg-cotton hover:bg-white text-ink text-xs sm:text-sm font-semibold transition-colors">
+                <span data-i18n="copyDraftBtn">Copy Text Summary</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Zero-Middleman Official Portal Guide -->
+      <div class="bg-white border border-rule rounded-lg p-5 sm:p-6 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-rule">
+          <div>
+            <p class="font-mono text-xs uppercase tracking-wider text-safe font-medium" data-i18n="portalGuideEyebrow">Zero-Middleman Official Guide</p>
+            <h3 id="portal-guide-title" class="text-base sm:text-lg font-bold text-ink">How to Submit Directly on Official Portal</h3>
+          </div>
+          <span id="portal-url-pill" class="font-mono text-xs px-3 py-1 rounded border border-indigoCard-border bg-indigoCard-bg text-indigoCard font-medium">
+            jansamarth.in
+          </span>
+        </div>
+
+        <ol id="portal-steps-list" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3 text-sm text-ink"></ol>
+
+        <!-- Red Anti-Middleman Advisory Banner -->
+        <div class="p-3.5 rounded-md bg-risk-bg border border-risk-border text-xs sm:text-sm text-risk flex items-start gap-2.5">
+          <svg class="w-5 h-5 shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+            <path d="M12 9v4m0 4h.01M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+          <div>
+            <strong class="font-semibold" data-i18n="antiAgentTitle">Anti-Middleman Advisory:</strong>
+            <span id="anti-agent-body"></span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================== -->
+    <!-- TAB 3: PRIVATE LOCAL MICRO-NETWORK                         -->
+    <!-- ========================================================== -->
+    <section id="panel-3" class="hidden space-y-6">
+
+      <!-- Privacy Assurance + Live Network Savings Bar -->
+      <div class="bg-indigoCard-bg border border-indigoCard-border rounded-lg p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div class="flex items-start gap-3">
+          <div class="w-9 h-9 rounded-md bg-white border border-indigoCard-border text-indigoCard flex items-center justify-center shrink-0">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+              <rect x="4" y="11" width="16" height="10" rx="2" />
+              <path d="M8 11V7a4 4 0 0 1 8 0v4" stroke-linecap="round" />
+            </svg>
+          </div>
+          <div>
+            <h2 class="text-sm sm:text-base font-bold text-indigoCard" data-i18n="privacyTitle">Confidential Local Matching</h2>
+            <p class="text-xs sm:text-sm text-inkSub mt-0.5" data-i18n="privacyBody">
+              Your revenue, margins, and personal IDs remain private. Only your trade, city pin code, and raw-material needs are matched locally.
+            </p>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-3 shrink-0 bg-white border border-indigoCard-border rounded-md px-4 py-2.5">
+          <div>
+            <div class="font-mono text-[11px] uppercase text-inkMuted" data-i18n="activeSavingsLabel">Active Pool Savings</div>
+            <div id="total-pool-savings" class="font-mono text-lg font-bold text-safe">₹0 / mo</div>
+          </div>
+          <button onclick="applyPoolSavingsToTab1()" class="px-3.5 py-2 rounded-md bg-safe hover:bg-[#144F32] text-white text-xs font-semibold transition-colors" data-i18n="applySavingsBtn">
+            Apply to Tab 1 Unit Cost
+          </button>
+        </div>
+      </div>
+
+      <!-- Trade Filter Chips -->
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div id="network-filter-chips" class="flex flex-wrap gap-2"></div>
+        <span id="network-city-label" class="font-mono text-xs text-inkSub">Jaipur (302001)</span>
+      </div>
+
+      <!-- A. Local Collective Bulk-Buying Pools -->
+      <div class="space-y-3">
+        <div>
+          <p class="font-mono text-xs uppercase tracking-wider text-safe font-medium" data-i18n="poolEyebrow">A · Group Procurement</p>
+          <h3 class="text-lg font-bold text-ink" data-i18n="poolTitle">Local Collective Bulk-Buying Pools</h3>
+        </div>
+        <div id="pools-grid" class="grid grid-cols-1 md:grid-cols-3 gap-4"></div>
+      </div>
+
+      <!-- B. Direct Wholesale & Mandi Suppliers -->
+      <div class="space-y-3">
+        <div>
+          <p class="font-mono text-xs uppercase tracking-wider text-amberCard font-medium" data-i18n="supplierEyebrow">B · Direct Market Links</p>
+          <h3 class="text-lg font-bold text-ink" data-i18n="supplierTitle">Direct Wholesale &amp; Mandi Suppliers</h3>
+        </div>
+        <div id="suppliers-grid" class="grid grid-cols-1 md:grid-cols-3 gap-4"></div>
+      </div>
+
+      <!-- C. +12 Month "Second Screen" Expert Founders -->
+      <div class="space-y-3">
+        <div>
+          <p class="font-mono text-xs uppercase tracking-wider text-indigoCard font-medium" data-i18n="mentorEyebrow">C · +12 Month Peer Advisors</p>
+          <h3 class="text-lg font-bold text-ink" data-i18n="mentorTitle">"Second Screen" Local Expert Founders</h3>
+        </div>
+        <div id="mentors-grid" class="grid grid-cols-1 md:grid-cols-3 gap-4"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== MESSAGE / VOICE SCRIPT MODAL ==================== -->
+  <div id="script-modal" class="hidden fixed inset-0 z-50 bg-ink/40 flex items-center justify-center p-4">
+    <div class="bg-white border border-ink rounded-lg max-w-lg w-full p-5 sm:p-6 space-y-4">
+      <div class="flex items-start justify-between gap-3 pb-3 border-b border-rule">
+        <div>
+          <p id="modal-eyebrow" class="font-mono text-xs uppercase tracking-wider text-indigoCard font-medium">Ready to Send</p>
+          <h3 id="modal-title" class="text-base sm:text-lg font-bold text-ink mt-0.5">Message Draft</h3>
+        </div>
+        <button onclick="closeModal()" class="w-8 h-8 rounded border border-rule hover:bg-cotton text-ink font-semibold" aria-label="Close">✕</button>
+      </div>
+      <div id="modal-body" class="p-4 rounded-md bg-cotton border border-rule text-sm text-ink leading-relaxed whitespace-pre-line"></div>
+      <div class="flex flex-wrap justify-end gap-2">
+        <button id="modal-listen-btn" onclick="speakModalText()" class="px-3.5 py-2 rounded-md border border-rule bg-cotton hover:bg-white text-ink text-xs sm:text-sm font-semibold">
+          Listen
+        </button>
+        <button onclick="copyModalText()" class="px-3.5 py-2 rounded-md border border-rule bg-white hover:bg-cotton text-ink text-xs sm:text-sm font-semibold">
+          Copy
+        </button>
+        <a id="modal-whatsapp-link" href="#" target="_blank" rel="noopener noreferrer" class="hidden px-4 py-2 rounded-md bg-safe hover:bg-[#144F32] text-white text-xs sm:text-sm font-semibold">
+          Open in WhatsApp
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== TOAST CONTAINER ==================== -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 space-y-2 pointer-events-none"></div>
+
+  <!-- ==================== APPLICATION SCRIPT ==================== -->
+  <script>
+    // =========================================================================
+    // 1. STATE
+    // =========================================================================
+    let lang = 'en';
+    let currentCity = 'jaipur';
+    let activeTab = 1;
+    let activeTrade = 'tiffin'; // tiffin | boutique | spices | mobile
+    let selectedScheme = 'mudra';
+    let formCategory = 'Women';
+    let formArea = 'Urban';
+    let readinessScore = 58;
+    let addressedCritics = new Set();
+    let checkedActions = new Set();
+    let joinedPools = new Set();
+    let bookedMentors = new Set();
+    let appliedPoolDiscount = false;
+    let recognition = null;
+    let isRecording = false;
+    let currentSpeakingId = null;
+
+    // =========================================================================
+    // 2. CITY & TRADE DATA (Grounded Indian Benchmarks)
+    // =========================================================================
+    const CITIES = {
+      jaipur: {
+        nameEn: 'Jaipur', nameHi: 'जयपुर', pin: '302001', rentMult: 1.0,
+        markets: ['Muhana Mandi Agro Co-op', 'Johari & Bapu Bazar Wholesale', 'Raisar Plaza Electronics Hub'],
+        areas: ['Gopalpura', 'Mansarovar', 'Malviya Nagar']
+      },
+      indore: {
+        nameEn: 'Indore', nameHi: 'इंदौर', pin: '452001', rentMult: 1.05,
+        markets: ['Choithram Mandi Direct', 'MT Cloth Market & Rajwada', 'Siyaganj & Novelty Market'],
+        areas: ['Vijay Nagar', 'Palasia', 'Bhawarkua']
+      },
+      surat: {
+        nameEn: 'Surat', nameHi: 'सूरत', pin: '395001', rentMult: 1.12,
+        markets: ['APMC Sardar Market', 'Ring Road Textile Wholesale', 'Udhna Industrial Traders'],
+        areas: ['Adajan', 'Vesu', 'Katargam']
+      },
+      lucknow: {
+        nameEn: 'Lucknow', nameHi: 'लखनऊ', pin: '226001', rentMult: 0.95,
+        markets: ['Dubagga Mandi Direct', 'Aminabad Wholesale Market', 'Naka Hindola Electronics Hub'],
+        areas: ['Gomti Nagar', 'Aliganj', 'Alambagh']
+      }
+    };
+
+    const TRADES = {
+      tiffin: {
+        labelEn: 'Home Tiffin Service', labelHi: 'होम टिफ़िन सेवा',
+        nic: '56210 — Home Catering & Tiffin',
+        defaultUE: { sell: 85, cost: 54, fixed: 11000, units: 28, cap: 45000 },
+        presetEn: (city) => `I want to start a home tiffin service in ${city} with ₹45,000 capital, selling vegetarian lunch thalis at ₹85 per meal.`,
+        presetHi: (city) => `मैं ${city} में ₹45,000 की पूंजी से घर का बना शुद्ध शाकाहारी टिफ़िन शुरू करना चाहती हूँ, ₹85 प्रति थाली।`,
+        benchmarks: (c) => [
+          { labelEn: 'Kitchen / Utility Cost', labelHi: 'रसोई व गैस खर्च', val: `₹${Math.round(4500 * c.rentMult).toLocaleString('en-IN')}/mo` },
+          { labelEn: 'Local Rival Thali', labelHi: 'पड़ोसी टिफ़िन भाव', val: '₹75 – ₹95' },
+          { labelEn: '5-Comp Meal Box', labelHi: 'डिस्पोजेबल डिब्बा', val: '₹8.50 / unit' },
+          { labelEn: 'Safe Gross Margin', labelHi: 'सुरक्षित मार्जिन', val: '35% – 42%' }
+        ],
+        criticsEn: (c) => [
+          {
+            role: 'Doubtful Local Customer', name: `Rohan (${c.areas[0]} Student)`,
+            text: `₹85 is fair, but my current tiffin gives Sunday paneer and deducts money when I go home. Why should I pay ₹2,200 advance to a new kitchen?`
+          },
+          {
+            role: 'Nearby Rival Business', name: `Sharma Bhojanalaya (${c.areas[1]})`,
+            text: `₹8.50 disposable box plus ₹12 delivery eats a quarter of your price. If 15% of students delay monthly payment, your ₹45,000 vanishes in 6 weeks.`
+          },
+          {
+            role: 'Bank Branch Officer', name: `Branch Manager (${c.nameEn})`,
+            text: `Without ₹100 FSSAI Basic registration and daily UPI receipts, we cannot sanction a Mudra Shishu loan. Show how you handle a 20% vegetable price spike.`
+          }
+        ],
+        criticsHi: (c) => [
+          {
+            role: 'संदिग्ध ग्राहक', name: `रोहन (${c.areas[0]} छात्र)`,
+            text: `₹85 ठीक है, पर मेरा पुराना टिफ़िन रविवार को पनीर देता है और छुट्टी के पैसे काटता है। मैं नए किचन को ₹2,200 एडवांस क्यों दूँ?`
+          },
+          {
+            role: 'पड़ोसी दुकानदार', name: `शर्मा भोजनालय (${c.areas[1]})`,
+            text: `₹8.50 का डिब्बा और ₹12 डिलीवरी आपकी कीमत का चौथाई खा जाते हैं। 15% उधार अटकते ही आपके ₹45,000 छह हफ्ते में खत्म हो जाएँगे।`
+          },
+          {
+            role: 'बैंक अधिकारी', name: `ब्रांच मैनेजर (${c.nameHi})`,
+            text: `बिना ₹100 वाले FSSAI रजिस्ट्रेशन और रोज़ के UPI रिकॉर्ड के मुद्रा शिशु लोन नहीं मिलेगा। सब्ज़ी महंगी होने पर आपका मुनाफ़ा कैसे बचेगा?`
+          }
+        ],
+        redEn: [
+          'Disposable containers (₹8.50) + door-to-door delivery (₹12) eat 24% of every ₹85 thali.',
+          'Monthly credit (udhaar) without upfront UPI creates 12–18% bad-debt leakage.',
+          'Operating without FSSAI Basic blocks hostel tie-ups and bank credit.'
+        ],
+        redHi: [
+          'डिस्पोजेबल डिब्बे (₹8.50) और डिलीवरी (₹12) हर ₹85 की थाली का 24% खा जाते हैं।',
+          'एडवांस UPI के बिना मासिक उधार देने से 12–18% पैसा फँस जाता है।',
+          'बिना FSSAI बेसिक रजिस्ट्रेशन के हॉस्टल ऑर्डर और बैंक लोन नहीं मिलते।'
+        ],
+        amberEn: [
+          'Switch regulars to reusable steel tiffins: saves ₹7.20/meal (₹5,200/month).',
+          'Buy atta, dal & oil via Local Kitchen Collective: saves ₹2,600/month.',
+          'Drop at 2 fixed PG/hostel gates instead of individual rooms: cuts delivery cost 40%.'
+        ],
+        amberHi: [
+          'रेगुलर ग्राहकों को स्टील टिफ़िन दें: ₹7.20/थाली बचेंगे (₹5,200/माह)।',
+          'लोकल सामूहिक खरीद समूह से आटा-दाल-तेल लें: ₹2,600/माह की बचत।',
+          'हर कमरे के बजाय 2 तय PG गेट पर डिलीवरी करें: खर्च 40% घटेगा।'
+        ],
+        greenEn: [
+          'Launch ₹2,250/month prepaid UPI plan with reusable steel tiffins.',
+          'Apply for ₹100 FSSAI Basic Registration today using Tab 2.',
+          'Sign 10 paid trial customers in 1 nearby PG before buying large utensils.',
+          'Join the local Packaging & Staples Bulk Pool in Tab 3.'
+        ],
+        greenHi: [
+          'स्टील टिफ़िन के साथ ₹2,250/माह का एडवांस UPI प्लान शुरू करें।',
+          'आज ही टैब 2 से ₹100 वाला FSSAI बेसिक रजिस्ट्रेशन भरें।',
+          'बड़े बर्तन खरीदने से पहले पास के 1 PG में 10 एडवांस ग्राहक जोड़ें।',
+          'टैब 3 में लोकल पैकेजिंग व राशन सामूहिक खरीद समूह से जुड़ें।'
+        ],
+        pools: [
+          { id: 't1', name: 'Biodegradable 5-Comp Meal Boxes', solo: 8.5, bulk: 6.1, qty: 700, filled: 11, total: 15, closes: 'Friday 6 PM' },
+          { id: 't2', name: 'Chakki Atta & Mustard Oil Lot', solo: 66, bulk: 54, qty: 180, filled: 8, total: 12, closes: 'Sunday 10 AM' },
+          { id: 't3', name: '3-Tier Steel Tiffin Bulk Order', solo: 210, bulk: 155, qty: 30, filled: 6, total: 10, closes: 'Wednesday 5 PM' }
+        ]
+      },
+
+      boutique: {
+        labelEn: 'Ladies Kurti & Tailoring Studio', labelHi: 'लेडीज़ कुर्ती व सिलाई स्टूडियो',
+        nic: '14105 — Custom Tailoring & Boutique',
+        defaultUE: { sell: 420, cost: 180, fixed: 18500, units: 5, cap: 120000 },
+        presetEn: (city) => `I want to start a ladies kurti and blouse tailoring studio in ${city} with ₹1,20,000 capital, charging ₹420 average per stitched garment.`,
+        presetHi: (city) => `मैं ${city} में ₹1,20,000 से लेडीज़ कुर्ती और ब्लाउज़ सिलाई स्टूडियो शुरू करना चाहती हूँ, औसत सिलाई ₹420 प्रति पीस।`,
+        benchmarks: (c) => [
+          { labelEn: 'Market Lane Rent', labelHi: 'दुकान का किराया', val: `₹${Math.round(11500 * c.rentMult).toLocaleString('en-IN')}/mo` },
+          { labelEn: 'Local Kurti Stitching', labelHi: 'लोकल सिलाई भाव', val: '₹320 – ₹480' },
+          { labelEn: 'Karigar Piece Rate', labelHi: 'कारीगर पीस रेट', val: '₹130 / piece' },
+          { labelEn: 'Safe Gross Margin', labelHi: 'सुरक्षित मार्जिन', val: '50% – 58%' }
+        ],
+        criticsEn: (c) => [
+          {
+            role: 'Doubtful Local Customer', name: `Neha (${c.areas[0]} Resident)`,
+            text: `Local tailors promise 4 days and delay for 12 days with poor fitting. Why should I leave my old tailor for your new studio?`
+          },
+          {
+            role: 'Nearby Rival Business', name: `Shreeji Boutique (${c.areas[1]})`,
+            text: `Shop deposit (₹35,000) plus rent eats 40% of your ₹1,20,000 before your first blouse is stitched. Off-season months will drain your cash.`
+          },
+          {
+            role: 'Bank Branch Officer', name: `Branch Manager (${c.nameEn})`,
+            text: `For a ₹1.2L Mudra Kishor loan, bring Udyam Registration and a machine quotation. Do not lock working capital into non-productive shop deposit.`
+          }
+        ],
+        criticsHi: (c) => [
+          {
+            role: 'संदिग्ध ग्राहक', name: `नेहा (${c.areas[0]} निवासी)`,
+            text: `लोकल दर्ज़ी 4 दिन बोलकर 12 दिन लगाते हैं और फिटिंग भी खराब होती है। मैं अपने पुराने दर्ज़ी को छोड़कर आपके पास क्यों आऊँ?`
+          },
+          {
+            role: 'पड़ोसी दुकानदार', name: `श्रीजी बुटीक (${c.areas[1]})`,
+            text: `दुकान का डिपॉजिट (₹35,000) और किराया पहले ही दिन आपकी 40% पूंजी खा जाएगा। ऑफ-सीज़न में किराया निकालना भारी पड़ेगा।`
+          },
+          {
+            role: 'बैंक अधिकारी', name: `ब्रांच मैनेजर (${c.nameHi})`,
+            text: `₹1.2 लाख के मुद्रा किशोर लोन के लिए उद्यम रजिस्ट्रेशन और सिलाई मशीन का कोटेशन लाएँ। पूंजी को दुकान डिपॉजिट में न फँसाएँ।`
+          }
+        ],
+        redEn: [
+          'Renting a market shop on Day 1 locks ₹46,000+ in deposit and first-month rent.',
+          'Hiring a fixed-salary master tailor before 5 daily orders creates ₹15,000/mo fixed bleed.',
+          'No guaranteed delivery timeline makes customer acquisition slow.'
+        ],
+        redHi: [
+          'पहले दिन बाज़ार में दुकान लेने पर ₹46,000+ डिपॉजिट व किराए में फँस जाएँगे।',
+          'रोज़ 5 ऑर्डर से पहले फिक्स सैलरी कारीगर रखने पर ₹15,000/माह का बोझ पड़ेगा।',
+          'तय समय पर डिलीवरी की गारंटी न होने से नए ग्राहक नहीं जुड़ेंगे।'
+        ],
+        amberEn: [
+          'Operate first 90 days from home + WhatsApp pickup: saves ₹45,000 immediately.',
+          'Pay karigar per-piece (₹130) instead of fixed salary: saves ₹6,500/month in slow weeks.',
+          'Pool cotton lining, zips & threads with nearby boutiques: saves 26% on trims.'
+        ],
+        amberHi: [
+          'शुरू के 90 दिन घर से + व्हाट्सएप पिकअप करें: ₹45,000 तुरंत बचेंगे।',
+          'कारीगर को सैलरी के बजाय पीस-रेट (₹130) दें: धीमे हफ्तों में ₹6,500/माह बचेंगे।',
+          'पास के बुटीक के साथ अस्तर-ज़िप व धागा लें: 26% की बचत।'
+        ],
+        greenEn: [
+          'Launch a 48-hour guaranteed alteration & blouse offer in 2 nearby societies.',
+          'Complete free Udyam Registration in Tab 2 to qualify for Mudra Kishor.',
+          'Get 2 formal machine quotations for industrial Juki/Usha machines.',
+          'Join the Local Lining & Lace Collective in Tab 3.'
+        ],
+        greenHi: [
+          'पास की 2 सोसाइटी में 48-घंटे पक्की फिटिंग और ब्लाउज़ ऑफर शुरू करें।',
+          'मुद्रा किशोर लोन के लिए टैब 2 से मुफ़्त उद्यम रजिस्ट्रेशन करें।',
+          'इंडस्ट्रियल सिलाई मशीन के 2 पक्के कोटेशन तैयार रखें।',
+          'टैब 3 में लोकल अस्तर व लेस सामूहिक खरीद समूह से जुड़ें।'
+        ],
+        pools: [
+          { id: 'b1', name: 'Cotton Lining (Aster) & Zips Roll', solo: 44, bulk: 32, qty: 140, filled: 9, total: 12, closes: 'Thursday 7 PM' },
+          { id: 'b2', name: 'Printed Non-Woven Garment Covers', solo: 15, bulk: 9.5, qty: 200, filled: 7, total: 10, closes: 'Saturday 5 PM' },
+          { id: 'b3', name: 'Overlock & Embroidery Thread Box', solo: 320, bulk: 245, qty: 12, filled: 5, total: 8, closes: 'Monday 4 PM' }
+        ]
+      },
+
+      spices: {
+        labelEn: 'Homemade Ground Spices & Pickles', labelHi: 'घरेलू पिसे मसाले व अचार',
+        nic: '10795 — Grinding & Packaging of Spices',
+        defaultUE: { sell: 110, cost: 64, fixed: 9500, units: 24, cap: 65000 },
+        presetEn: (city) => `I want to start a homemade ground spices and pickle unit in ${city} with ₹65,000 capital, selling 250g packs at ₹110.`,
+        presetHi: (city) => `मैं ${city} में ₹65,000 की पूंजी से घर के पिसे मसाले और अचार की यूनिट शुरू करना चाहती हूँ, 250 ग्राम पैक ₹110 में।`,
+        benchmarks: (c) => [
+          { labelEn: 'Kirana Retailer Cut', labelHi: 'किराना दुकानदार मार्जिन', val: '20% – 25%' },
+          { labelEn: '250g Stand-Up Pouch', labelHi: '250g ज़िपर पाउच', val: '₹5.50 / unit' },
+          { labelEn: 'Whole Chilli / Haldi', labelHi: 'साबुत मिर्च / हल्दी', val: '₹195 / kg' },
+          { labelEn: 'Safe Gross Margin', labelHi: 'सुरक्षित मार्जिन', val: '38% – 45%' }
+        ],
+        criticsEn: (c) => [
+          {
+            role: 'Doubtful Local Customer', name: `Kirana Store Owner (${c.areas[0]})`,
+            text: `I already stock national brands. For shelf space, give me 25% margin, 30 days credit, and take back unsold packs.`
+          },
+          {
+            role: 'Nearby Rival Business', name: `Griha Udyog Unit (${c.areas[2]})`,
+            text: `After 22% kirana cut, you only get ₹86. One 30-day credit cycle locks your entire ₹65,000 working capital.`
+          },
+          {
+            role: 'Bank Branch Officer', name: `Branch Manager (${c.nameEn})`,
+            text: `Packaged food requires FSSAI Basic license and batch/expiry printing. Show 3 months of direct UPI sales to unlock working capital.`
+          }
+        ],
+        criticsHi: (c) => [
+          {
+            role: 'संदिग्ध ग्राहक', name: `किराना दुकानदार (${c.areas[0]})`,
+            text: `मेरे पास पहले से बड़े ब्रांड हैं। दुकान पर रखवाना है तो 25% मार्जिन और 30 दिन उधार दो — न बिके तो माल वापस लो।`
+          },
+          {
+            role: 'पड़ोसी दुकानदार', name: `गृह उद्योग यूनिट (${c.areas[2]})`,
+            text: `22% दुकानदार को देने के बाद आपको ₹86 ही मिलेंगे। 30 दिन की उधारी में आपकी पूरी ₹65,000 पूंजी फँस जाएगी।`
+          },
+          {
+            role: 'बैंक अधिकारी', name: `ब्रांच मैनेजर (${c.nameHi})`,
+            text: `पैक्ड मसालों के लिए FSSAI और बैच/एक्सपायरी डेट ज़रूरी है। 3 महीने की सीधी UPI बिक्री दिखाएँ तो लोन मिल जाएगा।`
+          }
+        ],
+        redEn: [
+          'Kirana 30-day credit + 25% retailer margin traps ₹65,000 working capital in Month 1.',
+          'Selling without FSSAI number & Mfg/Expiry stamp risks instant rejection.',
+          'Buying raw spices retail instead of mandi cuts margin by 18%.'
+        ],
+        redHi: [
+          'किराना की 30 दिन की उधारी और 25% मार्जिन पहले ही महीने ₹65,000 फँसा देगी।',
+          'बिना FSSAI नंबर और एक्सपायरी डेट के दुकानदार माल नहीं रखेंगे।',
+          'खुदरा बाज़ार से साबुत मसाले खरीदने पर मुनाफ़ा 18% कम हो जाता है।'
+        ],
+        amberEn: [
+          'Sell 60% direct to society WhatsApp groups at ₹110 MRP: adds ₹24/pack profit.',
+          'Pool 250g zipper pouches via Local Collective: drops cost from ₹5.50 to ₹3.40.',
+          'Use waterproof kraft stickers instead of ₹18,000 print cylinders for first 1,000 packs.'
+        ],
+        amberHi: [
+          '60% माल सीधे सोसाइटी व्हाट्सएप ग्रुप में ₹110 MRP पर बेचें: ₹24/पैक ज़्यादा मुनाफ़ा।',
+          'लोकल समूह से 250g ज़िपर पाउच लें: ₹5.50 के बजाय ₹3.40 में मिलेगा।',
+          'शुरू के 1,000 पैक के लिए ₹18,000 के सिलेंडर के बजाय वाटरप्रूफ स्टीकर लगाएँ।'
+        ],
+        greenEn: [
+          'Register FSSAI Basic (₹100/yr) + Udyam today via Tab 2.',
+          'Start with 2 hero items (Garam Masala & Mango Pickle) on prepaid orders.',
+          'Buy a ₹450 manual batch-date stamp for compliant packaging.',
+          'Join the Local Pouch & Whole Spice Collective in Tab 3.'
+        ],
+        greenHi: [
+          'आज ही टैब 2 से FSSAI (₹100/साल) और उद्यम रजिस्ट्रेशन करें।',
+          'शुरू में सिर्फ़ 2 खास प्रोडक्ट (गरम मसाला व आम अचार) एडवांस ऑर्डर पर बेचें।',
+          'पैकिंग के लिए ₹450 वाला बैच-डेट स्टाम्प खरीदें।',
+          'टैब 3 में लोकल पाउच व साबुत मसाला समूह से जुड़ें।'
+        ],
+        pools: [
+          { id: 's1', name: '250g Stand-Up Zipper Pouches', solo: 5.5, bulk: 3.4, qty: 800, filled: 10, total: 14, closes: 'Friday 5 PM' },
+          { id: 's2', name: 'APMC Whole Jeera & Kashmiri Chilli', solo: 225, bulk: 182, qty: 50, filled: 7, total: 10, closes: 'Sunday 8 AM' },
+          { id: 's3', name: '500g Glass Pickle Jars (Food-Grade)', solo: 24, bulk: 16.5, qty: 120, filled: 8, total: 12, closes: 'Tuesday 6 PM' }
+        ]
+      },
+
+      mobile: {
+        labelEn: 'Mobile Repair & Accessories Shop', labelHi: 'मोबाइल रिपेयर व एक्सेसरीज़ शॉप',
+        nic: '95120 — Repair of Communication Equipment',
+        defaultUE: { sell: 350, cost: 145, fixed: 16500, units: 7, cap: 90000 },
+        presetEn: (city) => `I want to open a mobile repair and accessories shop in ${city} with ₹90,000 capital, average repair/accessory ticket ₹350.`,
+        presetHi: (city) => `मैं ${city} में ₹90,000 से मोबाइल रिपेयर और एक्सेसरीज़ की दुकान खोलना चाहता हूँ, औसत बिल ₹350।`,
+        benchmarks: (c) => [
+          { labelEn: 'Small Kiosk Rent', labelHi: 'छोटी दुकान किराया', val: `₹${Math.round(9500 * c.rentMult).toLocaleString('en-IN')}/mo` },
+          { labelEn: 'Tempered Glass Cost', labelHi: 'टेम्पर्ड ग्लास थोक', val: '₹18 – ₹25' },
+          { labelEn: 'Screen Replace Margin', labelHi: 'स्क्रीन रिपेयर मार्जिन', val: '45% – 60%' },
+          { labelEn: 'Repair Tool Kit', labelHi: 'रिपेयर टूल किट', val: '₹18,000 – ₹24,000' }
+        ],
+        criticsEn: (c) => [
+          {
+            role: 'Doubtful Local Customer', name: `Amit (${c.areas[1]} Commuter)`,
+            text: `People worry repair shops swap original parts or break the display further. Why should I leave my ₹15,000 phone with a new shop?`
+          },
+          {
+            role: 'Nearby Rival Business', name: `TechCare Mobile (${c.areas[0]})`,
+            text: `If you buy slow-moving phone covers for 50 models, ₹40,000 will sit dead on your wall while you run out of fast-moving chargers and screens.`
+          },
+          {
+            role: 'Bank Branch Officer', name: `Branch Manager (${c.nameEn})`,
+            text: `For a ₹90,000 Mudra Kishor loan, show your repair training certificate or Udyam registration plus a clear tool-kit invoice.`
+          }
+        ],
+        criticsHi: (c) => [
+          {
+            role: 'संदिग्ध ग्राहक', name: `अमित (${c.areas[1]} ग्राहक)`,
+            text: `लोगों को डर रहता है कि नई दुकान वाले असली पार्ट बदल न दें। मैं अपना ₹15,000 का फ़ोन आपके पास क्यों छोड़ूँ?`
+          },
+          {
+            role: 'पड़ोसी दुकानदार', name: `टेककेयर मोबाइल (${c.areas[0]})`,
+            text: `50 मॉडल के कवर भर लोगे तो ₹40,000 दीवार पर लटके रह जाएँगे, और तेज़ बिकने वाले चार्जर-स्क्रीन के पैसे नहीं बचेंगे।`
+          },
+          {
+            role: 'बैंक अधिकारी', name: `ब्रांच मैनेजर (${c.nameHi})`,
+            text: `₹90,000 के मुद्रा किशोर लोन के लिए रिपेयर सर्टिफिकेट या उद्यम रजिस्ट्रेशन और टूल-किट का बिल दिखाएँ।`
+          }
+        ],
+        redEn: [
+          'Overstocking slow phone covers locks 45% of capital into dead inventory.',
+          'No transparent job-sheet or warranty sticker loses high-margin screen repairs.',
+          'Buying spare displays from local sub-dealers costs 25% more than wholesale hubs.'
+        ],
+        redHi: [
+          'कम बिकने वाले कवर भरने से 45% पूंजी डेड स्टॉक में फँस जाती है।',
+          'बिना पक्की पर्ची और वारंटी स्टीकर के लोग महँगी स्क्रीन रिपेयर नहीं कराते।',
+          'लोकल सब-डीलर से डिस्प्ले लेने पर 25% ज़्यादा खर्च होता है।'
+        ],
+        amberEn: [
+          'Stock only top 12 selling phone models + universal Type-C cables: frees ₹22,000 cash.',
+          'Pool tempered glass & fast chargers via Local Electronics Collective: saves ₹3,400/mo.',
+          'Offer "Repair in Front of Customer" counter to win trust without spending on ads.'
+        ],
+        amberHi: [
+          'सिर्फ़ टॉप 12 फ़ोन मॉडल और Type-C केबल रखें: ₹22,000 कैश बचेगा।',
+          'लोकल इलेक्ट्रॉनिक्स समूह से टेम्पर्ड ग्लास व चार्जर लें: ₹3,400/माह बचेंगे।',
+          'ग्राहक के सामने रिपेयर करने का काउंटर बनाएँ — बिना विज्ञापन भरोसा बढ़ेगा।'
+        ],
+        greenEn: [
+          'Print ₹300 numbered job-card book with 15-day repair warranty stamp.',
+          'Complete free Udyam Registration in Tab 2 for Mudra Kishor eligibility.',
+          'Buy fast-moving Type-C cables & tempered glass only (₹12,000 initial stock).',
+          'Join the Local Mobile Spares & Glass Collective in Tab 3.'
+        ],
+        greenHi: [
+          '15-दिन वारंटी स्टाम्प वाली ₹300 की जॉब-कार्ड पर्ची बुक छपवाएँ।',
+          'मुद्रा किशोर लोन के लिए टैब 2 से मुफ़्त उद्यम रजिस्ट्रेशन करें।',
+          'शुरू में सिर्फ़ तेज़ बिकने वाले Type-C केबल व टेम्पर्ड ग्लास (₹12,000) रखें।',
+          'टैब 3 में लोकल मोबाइल पार्ट्स व ग्लास समूह से जुड़ें।'
+        ],
+        pools: [
+          { id: 'm1', name: '11D Tempered Glass (Top 15 Models)', solo: 28, bulk: 15, qty: 200, filled: 12, total: 15, closes: 'Thursday 8 PM' },
+          { id: 'm2', name: 'Fast-Charge Type-C Data Cables', solo: 65, bulk: 39, qty: 100, filled: 9, total: 12, closes: 'Saturday 6 PM' },
+          { id: 'm3', name: 'OCA Glue & Soldering Consumables', solo: 480, bulk: 340, qty: 10, filled: 6, total: 10, closes: 'Monday 5 PM' }
+        ]
+      }
+    };
+
+    // 2026 Indian MSME Schemes
+    const SCHEMES = [
+      {
+        id: 'mudra', nameEn: 'PM Mudra (PMMY)', nameHi: 'पीएम मुद्रा योजना',
+        subEn: 'Up to ₹20L · Collateral-Free', subHi: '₹20 लाख तक · बिना गारंटी',
+        url: 'jansamarth.in', feeEn: '₹0 processing fee for Shishu', feeHi: 'शिशु लोन पर ₹0 प्रोसेसिंग फीस',
+        stepsEn: [
+          'Visit jansamarth.in and select "Business Activity Loan → PMMY".',
+          'Complete quick eligibility check using your printed Project Summary.',
+          'Verify Aadhaar & PAN via OTP and select your nearest bank branch.',
+          'Upload this printed 12-Month P&L sheet — no collateral required up to ₹20L.'
+        ],
+        stepsHi: [
+          'jansamarth.in खोलें और "Business Activity Loan → PMMY" चुनें।',
+          'अपने प्रिंट किए प्रोजेक्ट समरी से पात्रता जाँचें।',
+          'आधार और पैन OTP से सत्यापित करें व नजदीकी बैंक शाखा चुनें।',
+          'यह प्रिंट किया 12-माह P&L अपलोड करें — ₹20 लाख तक कोई गारंटी नहीं।'
+        ]
+      },
+      {
+        id: 'udyam', nameEn: 'Udyam MSME', nameHi: 'उद्यम रजिस्ट्रेशन',
+        subEn: 'Free Official Certificate', subHi: 'मुफ़्त सरकारी प्रमाणपत्र',
+        url: 'udyamregistration.gov.in', feeEn: '₹0 (100% Free Govt Portal)', feeHi: '₹0 (पूरी तरह मुफ़्त)',
+        stepsEn: [
+          'Open udyamregistration.gov.in (only official .gov.in website).',
+          'Click "For New Entrepreneurs" and verify Aadhaar OTP.',
+          'Enter PAN, Bank IFSC, and the 5-digit NIC Code shown on your draft.',
+          'Submit to download your permanent Udyam Registration Certificate instantly.'
+        ],
+        stepsHi: [
+          'सिर्फ़ आधिकारिक udyamregistration.gov.in वेबसाइट खोलें।',
+          '"For New Entrepreneurs" पर क्लिक करें और आधार OTP डालें।',
+          'पैन, बैंक IFSC और ड्राफ्ट में दिया 5-अंक का NIC कोड भरें।',
+          'सबमिट करते ही आपका पक्का उद्यम प्रमाणपत्र तुरंत डाउनलोड हो जाएगा।'
+        ]
+      },
+      {
+        id: 'fssai', nameEn: 'FSSAI Basic', nameHi: 'FSSAI बेसिक',
+        subEn: '₹100/yr · Food Units ≤₹12L', subHi: '₹100/साल · फ़ूड यूनिट',
+        url: 'foscos.fssai.gov.in', feeEn: '₹100 / year official fee', feeHi: '₹100 / वर्ष सरकारी शुल्क',
+        stepsEn: [
+          'Open foscos.fssai.gov.in and click "Apply for Registration".',
+          'Select your State and "Food Services / Petty Retailer (Turnover < ₹12L)".',
+          'Fill in your kitchen address, photo, and Aadhaar copy.',
+          'Pay ₹100 online via UPI and receive your 14-digit FSSAI number.'
+        ],
+        stepsHi: [
+          'foscos.fssai.gov.in खोलें और "Apply for Registration" चुनें।',
+          'अपना राज्य और "Turnover < ₹12 Lakh" श्रेणी चुनें।',
+          'रसोई का पता, फोटो और आधार कॉपी अपलोड करें।',
+          'UPI से ₹100 सरकारी फीस भरें और 14-अंक का FSSAI नंबर पाएँ।'
+        ]
+      },
+      {
+        id: 'pmegp', nameEn: 'PMEGP Subsidy', nameHi: 'PMEGP सब्सिडी',
+        subEn: '15%–35% Margin Subsidy', subHi: '15%–35% सरकारी सब्सिडी',
+        url: 'kviconline.gov.in/pmegpeportal', feeEn: '₹0 application fee', feeHi: '₹0 आवेदन शुल्क',
+        stepsEn: [
+          'Open kviconline.gov.in/pmegpeportal and click "Application for New Unit".',
+          'Enter Aadhaar, category (Women/SC/ST/General), and Urban/Rural area.',
+          'Upload this printed Project Cost & P&L sheet with your NIC code.',
+          'Track district KVIC/DIC approval — subsidy (15%–35%) is credited to loan account.'
+        ],
+        stepsHi: [
+          'kviconline.gov.in/pmegpeportal खोलें और "Application for New Unit" चुनें।',
+          'आधार, श्रेणी (महिला/SC/ST/सामान्य) और शहरी/ग्रामीण क्षेत्र चुनें।',
+          'NIC कोड के साथ यह प्रिंट किया प्रोजेक्ट और P&L अपलोड करें।',
+          'जिला KVIC/DIC मंज़ूरी के बाद 15%–35% सब्सिडी सीधे लोन खाते में आती है।'
+        ]
+      },
+      {
+        id: 'gst', nameEn: 'GST Guide', nameHi: 'GST पंजीकरण',
+        subEn: 'Threshold & Composition', subHi: 'सीमा व कम्पोज़िशन स्कीम',
+        url: 'gst.gov.in', feeEn: '₹0 official registration', feeHi: '₹0 सरकारी पंजीकरण',
+        stepsEn: [
+          'Check threshold: mandatory only above ₹40L (goods) or ₹20L (services).',
+          'If selling inter-state or on e-commerce, visit gst.gov.in → New Registration.',
+          'Small units under ₹1.5 Cr can opt for Composition Scheme (1%–6% flat tax).',
+          'Verify PAN, Aadhaar, and address proof to receive your 15-digit GSTIN.'
+        ],
+        stepsHi: [
+          'सीमा जाँचें: ₹40 लाख (माल) या ₹20 लाख (सेवा) से ऊपर ही GST अनिवार्य है।',
+          'दूसरे राज्य में बेचने के लिए gst.gov.in पर "New Registration" खोलें।',
+          '₹1.5 करोड़ से छोटे व्यवसाय कम्पोज़िशन स्कीम (कम टैक्स) चुन सकते हैं।',
+          'पैन, आधार और पते के प्रमाण से 15-अंक का GSTIN प्राप्त करें।'
+        ]
+      }
+    ];
+
+    // =========================================================================
+    // 3. BILINGUAL UI STRINGS
+    // =========================================================================
+    const I18N = {
+      en: {
+        headerSub: 'Voice Business Co-Founder',
+        tab1: '5-Min Stress Test', tab2: 'Voice to Forms', tab3: 'Local Network',
+        t1Eyebrow: '01 · Pre-Launch Assessment',
+        t1Title: 'Speak Your Business Idea Before Spending ₹1',
+        t1Sub: 'Tap the microphone and speak in Hindi, Hinglish, or English — or choose a local business example below.',
+        tapToSpeak: 'Tap to Speak Idea',
+        transcriptLabel: 'Spoken Idea (Editable)',
+        presetsLabel: 'Quick-Tap Founder Examples',
+        detectedTradeLabel: 'Detected Trade:',
+        runTestBtn: 'Run 5-Minute Stress Test',
+        benchmarkHeader: 'Local City Benchmark Ledger',
+        criticsTitle: 'Three Local Critics Challenging Your Numbers',
+        criticsSub: 'Listen to each objection and answer it to raise your launch readiness score.',
+        readinessLabel: 'Readiness',
+        actionEyebrow: 'Colour-Coded Action Cards',
+        actionTitle: 'What to Fix Before Tomorrow Morning',
+        redCardTitle: 'Red Card · Stop & Fix First',
+        amberCardTitle: 'Amber Card · Cost Reductions',
+        greenCardTitle: "Green Card · Tomorrow Morning's Action List",
+        listenBtn: 'Listen',
+        ledgerEyebrow: 'Interactive Cash-Flow Ledger',
+        ledgerTitle: 'Unit Economics & Daily Break-Even Calculator',
+        ueSellPrice: 'Selling Price / Unit (₹)',
+        ueDirectCost: 'Material + Pack / Unit (₹)',
+        ueFixed: 'Monthly Fixed Cost (₹)',
+        ueDailyUnits: 'Expected Sales / Day',
+        ueCapital: 'Starting Capital (₹)',
+        kpiMargin: 'Margin per Unit',
+        kpiBreakEven: 'Daily Break-Even Units',
+        kpiNetProfit: 'Monthly Net Profit (26 days)',
+        kpiPayback: 'Capital Payback Period',
+        viabilityLabel: 'Viability Indicator',
+        autoFillFormsBtn: 'Auto-Fill Loan & Registration Forms',
+        t2Eyebrow: '02 · Official Paperwork & Credit',
+        t2Title: 'Select Government Scheme or Registration (2026 Rules)',
+        importBtn: 'Import Details from Stress Test',
+        qaTitle: 'Simple 5-Question Voice Interview',
+        qaSub: 'Tap the mic next to any question or choose a quick option. No portal jargon.',
+        q1Label: '1. Founder Full Name',
+        q2Label: '2. Applicant Category',
+        q3Label: '3. Business Location Type',
+        q4Label: '4. Capital / Loan Amount Needed (₹)',
+        q5Label: '5. Est. Monthly Sales (₹) & Premises',
+        printBtn: 'Print / Save as PDF',
+        copyDraftBtn: 'Copy Text Summary',
+        portalGuideEyebrow: 'Zero-Middleman Official Guide',
+        antiAgentTitle: 'Anti-Middleman Advisory:',
+        privacyTitle: 'Confidential Local Matching',
+        privacyBody: 'Your revenue, margins, and personal IDs remain private. Only your trade, city pin code, and raw-material needs are matched locally.',
+        activeSavingsLabel: 'Active Pool Savings',
+        applySavingsBtn: 'Apply to Tab 1 Unit Cost',
+        poolEyebrow: 'A · Group Procurement',
+        poolTitle: 'Local Collective Bulk-Buying Pools',
+        supplierEyebrow: 'B · Direct Market Links',
+        supplierTitle: 'Direct Wholesale & Mandi Suppliers',
+        mentorEyebrow: 'C · +12 Month Peer Advisors',
+        mentorTitle: '"Second Screen" Local Expert Founders'
+      },
+      hi: {
+        headerSub: 'बोलकर बिज़नेस साथी',
+        tab1: '5-मिनट जाँच', tab2: 'आवाज़ से फॉर्म', tab3: 'लोकल नेटवर्क',
+        t1Eyebrow: '01 · शुरुआत से पहले जमीनी जाँच',
+        t1Title: '₹1 भी खर्च करने से पहले अपना बिज़नेस आइडिया बोलें',
+        t1Sub: 'माइक दबाकर हिंदी या हिंग्लिश में बोलें — या नीचे दिया कोई उदाहरण चुनें।',
+        tapToSpeak: 'बोलने के लिए दबाएँ',
+        transcriptLabel: 'आपकी बोली हुई बात (बदल सकते हैं)',
+        presetsLabel: 'एक टैप में लोकल उदाहरण',
+        detectedTradeLabel: 'पहचाना गया व्यापार:',
+        runTestBtn: '5-मिनट जाँच शुरू करें',
+        benchmarkHeader: 'शहर के असली खर्च व बाज़ार भाव',
+        criticsTitle: 'तीन लोकल आलोचक जो आपके हिसाब को परख रहे हैं',
+        criticsSub: 'हर सवाल सुनें और जवाब दें — आपका तैयारी स्कोर बढ़ेगा।',
+        readinessLabel: 'तैयारी स्कोर',
+        actionEyebrow: 'रंग-कोडित कार्य योजना',
+        actionTitle: 'कल सुबह से पहले क्या सुधारें',
+        redCardTitle: 'लाल कार्ड · पहले यह रोकें व सुधारें',
+        amberCardTitle: 'पीला कार्ड · तुरंत होने वाली बचत',
+        greenCardTitle: 'हरा कार्ड · कल सुबह की कार्य सूची',
+        listenBtn: 'सुनें',
+        ledgerEyebrow: 'कैश-फ़्लो व मुनाफ़ा खाता',
+        ledgerTitle: 'यूनिट लागत और रोज़ का ब्रेक-ईवन कैलकुलेटर',
+        ueSellPrice: 'बिक्री मूल्य / यूनिट (₹)',
+        ueDirectCost: 'कच्चा माल + पैकिंग (₹)',
+        ueFixed: 'मासिक तय खर्च (₹)',
+        ueDailyUnits: 'रोज़ की अनुमानित बिक्री',
+        ueCapital: 'शुरुआती पूंजी (₹)',
+        kpiMargin: 'प्रति यूनिट मुनाफ़ा',
+        kpiBreakEven: 'रोज़ ब्रेक-ईवन बिक्री',
+        kpiNetProfit: 'मासिक शुद्ध मुनाफ़ा (26 दिन)',
+        kpiPayback: 'पूंजी वापसी समय',
+        viabilityLabel: 'व्यवसाय की मजबूती',
+        autoFillFormsBtn: 'लोन व सरकारी फॉर्म ऑटो-भरें',
+        t2Eyebrow: '02 · सरकारी फॉर्म और लोन',
+        t2Title: 'सरकारी योजना या पंजीकरण चुनें (2026 नियम)',
+        importBtn: 'जाँच का डेटा यहाँ लाएँ',
+        qaTitle: '5 आसान सवालों का वॉइस इंटरव्यू',
+        qaSub: 'किसी भी सवाल के पास माइक दबाएँ या बटन चुनें।',
+        q1Label: '1. फाउंडर का पूरा नाम',
+        q2Label: '2. आवेदक की श्रेणी',
+        q3Label: '3. व्यापार का क्षेत्र',
+        q4Label: '4. पूंजी / लोन राशि (₹)',
+        q5Label: '5. मासिक बिक्री (₹) व स्थान',
+        printBtn: 'प्रिंट / PDF सेव करें',
+        copyDraftBtn: 'टेक्स्ट समरी कॉपी करें',
+        portalGuideEyebrow: 'बिना दलाल आधिकारिक गाइड',
+        antiAgentTitle: 'दलालों से सावधान:',
+        privacyTitle: 'गोपनीय लोकल नेटवर्क मिलान',
+        privacyBody: 'आपकी कमाई, मुनाफ़ा और निजी आईडी सुरक्षित रहते हैं। सिर्फ़ व्यापार, पिन कोड और कच्चे माल की ज़रूरत मिलाई जाती है।',
+        activeSavingsLabel: 'सक्रिय समूह बचत',
+        applySavingsBtn: 'टैब 1 की लागत में घटाएँ',
+        poolEyebrow: 'A · सामूहिक थोक खरीद',
+        poolTitle: 'पास के सामूहिक खरीद समूह',
+        supplierEyebrow: 'B · सीधे थोक बाज़ार',
+        supplierTitle: 'सीधे थोक व मंडी सप्लायर',
+        mentorEyebrow: 'C · 12 महीने आगे के साथी',
+        mentorTitle: '"सेकंड स्क्रीन" लोकल अनुभवी फाउंडर'
+      }
+    };
+
+    // =========================================================================
+    // 4. HELPERS (Toast, Safe Copy, Speech Synthesis & Recognition)
+    // =========================================================================
+    function showToast(msg, tone = 'ink') {
+      const box = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      const style = tone === 'safe'
+        ? 'bg-safe text-white border-safe'
+        : tone === 'risk'
+        ? 'bg-risk text-white border-risk'
+        : 'bg-ink text-white border-ink';
+      el.className = `pointer-events-auto px-4 py-2.5 rounded-md border text-xs sm:text-sm font-medium ${style} transition-opacity duration-300`;
+      el.textContent = msg;
+      box.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        setTimeout(() => el.remove(), 300);
+      }, 2800);
+    }
+
+    function safeCopy(text, successMsg) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast(successMsg || (lang === 'hi' ? 'कॉपी हो गया!' : 'Copied to clipboard'), 'safe');
+      } catch (e) {
+        showToast(lang === 'hi' ? 'कॉपी नहीं हो सका' : 'Could not copy automatically', 'risk');
+      }
+      document.body.removeChild(ta);
+    }
+
+    function toggleSpeak(text, id) {
+      if (!('speechSynthesis' in window)) {
+        showToast(lang === 'hi' ? 'इस ब्राउज़र में ऑडियो उपलब्ध नहीं है।' : 'Audio playback not supported in this browser.', 'risk');
+        return;
+      }
+      if (currentSpeakingId === id && window.speechSynthesis.speaking) {
+        window.speechSynthesis.cancel();
+        currentSpeakingId = null;
+        renderCritics();
+        return;
+      }
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = lang === 'hi' ? 'hi-IN' : 'en-IN';
+      u.rate = 0.95;
+      currentSpeakingId = id;
+      u.onend = () => {
+        currentSpeakingId = null;
+        renderCritics();
+      };
+      window.speechSynthesis.speak(u);
+      renderCritics();
+    }
+
+    function toggleSpeechRecognition(targetId) {
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) {
+        showToast(lang === 'hi' ? 'माइक उपलब्ध नहीं — नीचे लिखें या उदाहरण चुनें।' : 'Browser mic unavailable — type or tap an example.', 'risk');
+        return;
+      }
+      if (isRecording && recognition) {
+        recognition.stop();
+        return;
+      }
+      recognition = new SR();
+      recognition.lang = lang === 'hi' ? 'hi-IN' : 'en-IN';
+      recognition.interimResults = true;
+      recognition.continuous = false;
+
+      recognition.onstart = () => {
+        isRecording = true;
+        if (targetId === 'main') {
+          document.getElementById('mic-pulse').classList.remove('hidden');
+          document.getElementById('mic-status-pill').textContent = lang === 'hi' ? 'सुन रहे हैं...' : 'Listening...';
+          document.getElementById('mic-label').textContent = lang === 'hi' ? 'बोलिए, हम सुन रहे हैं...' : 'Listening — Speak Now';
+        }
+      };
+
+      recognition.onresult = (e) => {
+        const txt = Array.from(e.results).map(r => r[0].transcript).join('');
+        if (targetId === 'main') {
+          document.getElementById('idea-input').value = txt;
+        } else {
+          const el = document.getElementById(targetId);
+          if (el) {
+            el.value = targetId === 'f-loan' ? txt.replace(/[^0-9]/g, '') || el.value : txt;
+            if (targetId.startsWith('f-')) updateOfficialDraft();
+          }
+        }
+      };
+
+      recognition.onerror = () => {
+        showToast(lang === 'hi' ? 'माइक अनुमति नहीं मिली।' : 'Microphone permission not granted.', 'risk');
+      };
+
+      recognition.onend = () => {
+        isRecording = false;
+        document.getElementById('mic-pulse').classList.add('hidden');
+        document.getElementById('mic-status-pill').textContent = 'Mic Ready';
+        document.getElementById('mic-label').textContent = I18N[lang].tapToSpeak;
+      };
+
+      recognition.start();
+    }
+
+    // =========================================================================
+    // 5. NAVIGATION, CITY & LANGUAGE
+    // =========================================================================
+    function setLanguage(newLang) {
+      lang = newLang;
+      const hiBtn = document.getElementById('lang-btn-hi');
+      const enBtn = document.getElementById('lang-btn-en');
+      if (lang === 'hi') {
+        hiBtn.className = 'px-2.5 sm:px-3 text-xs sm:text-sm font-semibold rounded bg-ink text-white';
+        enBtn.className = 'px-2.5 sm:px-3 text-xs sm:text-sm font-medium rounded text-inkSub hover:text-ink';
+      } else {
+        enBtn.className = 'px-2.5 sm:px-3 text-xs sm:text-sm font-semibold rounded bg-ink text-white';
+        hiBtn.className = 'px-2.5 sm:px-3 text-xs sm:text-sm font-medium rounded text-inkSub hover:text-ink';
+      }
+
+      document.getElementById('header-subtitle').textContent = I18N[lang].headerSub;
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const k = el.getAttribute('data-i18n');
+        if (I18N[lang][k]) el.textContent = I18N[lang][k];
+      });
+
+      const cityName = lang === 'hi' ? CITIES[currentCity].nameHi : CITIES[currentCity].nameEn;
+      document.getElementById('idea-input').value = lang === 'hi'
+        ? TRADES[activeTrade].presetHi(cityName)
+        : TRADES[activeTrade].presetEn(cityName);
+
+      renderPresets();
+      renderStressTestUI();
+      renderSchemeTabs();
+      updateOfficialDraft();
+      renderNetworkUI();
+    }
+
+    function onCityChange(cityKey) {
+      currentCity = cityKey;
+      const cityName = lang === 'hi' ? CITIES[currentCity].nameHi : CITIES[currentCity].nameEn;
+      document.getElementById('idea-input').value = lang === 'hi'
+        ? TRADES[activeTrade].presetHi(cityName)
+        : TRADES[activeTrade].presetEn(cityName);
+
+      renderStressTestUI();
+      updateOfficialDraft();
+      renderNetworkUI();
+      showToast(`${CITIES[currentCity].nameEn} (${CITIES[currentCity].pin}) ${lang === 'hi' ? 'डेटा अपडेट हो गया' : 'benchmarks loaded'}`, 'ink');
+    }
+
+    function switchTab(num) {
+      activeTab = num;
+      [1, 2, 3].forEach(n => {
+        const panel = document.getElementById(`panel-${n}`);
+        const btn = document.getElementById(`nav-tab-${n}`);
+        if (n === num) {
+          panel.classList.remove('hidden');
+          btn.className = 'py-3 px-2 sm:px-4 text-center sm:text-left border-b-2 border-ink text-ink font-semibold transition-colors';
+        } else {
+          panel.classList.add('hidden');
+          btn.className = 'py-3 px-2 sm:px-4 text-center sm:text-left border-b-2 border-transparent text-inkSub hover:text-ink transition-colors';
+        }
+      });
+      if (num === 2) updateOfficialDraft();
+      if (num === 3) renderNetworkUI();
+    }
+
+    // =========================================================================
+    // 6. TAB 1: PARSER, STRESS TEST, CRITICS & UNIT ECONOMICS
+    // =========================================================================
+    function renderPresets() {
+      const keys = ['tiffin', 'boutique', 'spices', 'mobile'];
+      const caps = { tiffin: '₹45,000', boutique: '₹1,20,000', spices: '₹65,000', mobile: '₹90,000' };
+      document.getElementById('preset-grid').innerHTML = keys.map(k => {
+        const t = TRADES[k];
+        const active = k === activeTrade;
+        return `
+          <button onclick="selectPreset('${k}')" class="text-left p-3 rounded-md border transition-colors ${active ? 'border-ink bg-cotton' : 'border-rule bg-white hover:bg-cotton'}">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs sm:text-sm font-semibold text-ink">${lang === 'hi' ? t.labelHi : t.labelEn}</span>
+              <span class="font-mono text-[11px] text-inkSub">${caps[k]}</span>
+            </div>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function selectPreset(key) {
+      activeTrade = key;
+      addressedCritics.clear();
+      checkedActions.clear();
+      readinessScore = 58;
+      appliedPoolDiscount = false;
+      const cityName = lang === 'hi' ? CITIES[currentCity].nameHi : CITIES[currentCity].nameEn;
+      document.getElementById('idea-input').value = lang === 'hi'
+        ? TRADES[key].presetHi(cityName)
+        : TRADES[key].presetEn(cityName);
+      loadDefaultUE(key);
+      renderPresets();
+      renderStressTestUI();
+      showToast(lang === 'hi' ? '5-मिनट जाँच अपडेट हो गई' : '5-Minute Stress Test updated', 'safe');
+    }
+
+    // Smart client-side Indian business parser for custom voice/text ideas
+    function runStressTest() {
+      const txt = (document.getElementById('idea-input').value || '').toLowerCase();
+      if (!txt.trim()) {
+        showToast(lang === 'hi' ? 'कृपया पहले अपना आइडिया बोलें या लिखें।' : 'Please speak or enter a business idea first.', 'risk');
+        return;
+      }
+
+      if (txt.includes('tiffin') || txt.includes('food') || txt.includes('thali') || txt.includes('टिफ़िन') || txt.includes('खाना')) {
+        activeTrade = 'tiffin';
+      } else if (txt.includes('boutique') || txt.includes('tailor') || txt.includes('kurti') || txt.includes('blouse') || txt.includes('सिलाई') || txt.includes('बुटीक')) {
+        activeTrade = 'boutique';
+      } else if (txt.includes('spice') || txt.includes('masala') || txt.includes('pickle') || txt.includes('अचार') || txt.includes('मसाल')) {
+        activeTrade = 'spices';
+      } else if (txt.includes('mobile') || txt.includes('repair') || txt.includes('phone') || txt.includes('मोबाइल')) {
+        activeTrade = 'mobile';
+      }
+
+      // Extract any capital number (e.g., 45,000 or 80000) if mentioned
+      const nums = txt.match(/\d[\d,]{3,}/g);
+      loadDefaultUE(activeTrade);
+      if (nums && nums.length > 0) {
+        const extractedCap = parseInt(nums[0].replace(/,/g, ''), 10);
+        if (extractedCap >= 5000 && extractedCap <= 2000000) {
+          syncUE('cap', extractedCap);
+        }
+      }
+
+      addressedCritics.clear();
+      checkedActions.clear();
+      readinessScore = 58;
+      renderPresets();
+      renderStressTestUI();
+      showToast(lang === 'hi' ? 'जमीनी जाँच पूरी हुई — नीचे आलोचकों के सवाल देखें।' : 'Stress Test complete — review the 3 local critics below.', 'safe');
+    }
+
+    function loadDefaultUE(tradeKey) {
+      const ue = TRADES[tradeKey].defaultUE;
+      document.getElementById('ue-sell-num').value = ue.sell;
+      document.getElementById('ue-sell-range').value = ue.sell;
+      document.getElementById('ue-cost-num').value = ue.cost;
+      document.getElementById('ue-cost-range').value = ue.cost;
+      document.getElementById('ue-fixed-num').value = ue.fixed;
+      document.getElementById('ue-fixed-range').value = ue.fixed;
+      document.getElementById('ue-units-num').value = ue.units;
+      document.getElementById('ue-units-range').value = ue.units;
+      document.getElementById('ue-cap-num').value = ue.cap;
+      document.getElementById('ue-cap-range').value = ue.cap;
+      recalcUE();
+    }
+
+    function syncUE(field, val) {
+      const num = Math.max(1, parseInt(val, 10) || 0);
+      document.getElementById(`ue-${field}-num`).value = num;
+      const range = document.getElementById(`ue-${field}-range`);
+      if (num <= parseInt(range.max, 10)) range.value = num;
+      recalcUE();
+    }
+
+    function recalcUE() {
+      const sell = parseFloat(document.getElementById('ue-sell-num').value) || 0;
+      const cost = parseFloat(document.getElementById('ue-cost-num').value) || 0;
+      const fixed = parseFloat(document.getElementById('ue-fixed-num').value) || 0;
+      const units = parseFloat(document.getElementById('ue-units-num').value) || 1;
+      const cap = parseFloat(document.getElementById('ue-cap-num').value) || 10000;
+
+      const margin = sell - cost;
+      const marginPct = sell > 0 ? ((margin / sell) * 100).toFixed(1) : '0.0';
+      const dailyFixed = fixed / 26;
+      const breakEven = margin > 0 ? Math.ceil(dailyFixed / margin) : null;
+      const monthlyNet = Math.round((margin * units * 26) - fixed);
+      const paybackMonths = monthlyNet > 0 ? (cap / monthlyNet).toFixed(1) : null;
+
+      document.getElementById('kpi-margin-val').textContent = `₹${margin} (${marginPct}%)`;
+      document.getElementById('kpi-breakeven-val').textContent = breakEven ? `${breakEven} ${lang === 'hi' ? 'यूनिट/दिन' : 'units/day'}` : (lang === 'hi' ? 'घाटा' : 'Loss');
+      document.getElementById('kpi-netprofit-val').textContent = `₹${monthlyNet.toLocaleString('en-IN')}`;
+      document.getElementById('kpi-payback-val').textContent = paybackMonths ? `${paybackMonths} ${lang === 'hi' ? 'माह' : 'months'}` : '—';
+
+      const badge = document.getElementById('viability-badge');
+      const bar = document.getElementById('viability-bar');
+      const vText = document.getElementById('viability-text');
+
+      if (monthlyNet <= 0 || margin <= 0) {
+        badge.className = 'font-mono text-xs font-semibold px-3 py-1 rounded border bg-risk-bg text-risk border-risk-border';
+        badge.textContent = lang === 'hi' ? 'घाटे का जोखिम' : 'LOSS RISK';
+        bar.className = 'h-full bg-risk transition-all duration-300';
+        bar.style.width = '22%';
+        vText.textContent = lang === 'hi' ? 'कीमत बढ़ाएँ या लागत घटाएँ' : 'Raise price or cut unit cost';
+      } else if (parseFloat(marginPct) < 28 || (paybackMonths && parseFloat(paybackMonths) > 12)) {
+        badge.className = 'font-mono text-xs font-semibold px-3 py-1 rounded border bg-amberCard-bg text-amberCard border-amberCard-border';
+        badge.textContent = lang === 'hi' ? 'कमज़ोर मार्जिन' : 'THIN MARGIN';
+        bar.className = 'h-full bg-amberCard transition-all duration-300';
+        bar.style.width = '54%';
+        vText.textContent = lang === 'hi' ? 'थोक खरीद से लागत घटाएँ' : 'Cut material cost via bulk pool';
+      } else {
+        badge.className = 'font-mono text-xs font-semibold px-3 py-1 rounded border bg-safe-bg text-safe border-safe-border';
+        badge.textContent = lang === 'hi' ? 'मज़बूत मार्जिन' : 'HEALTHY MARGIN';
+        bar.className = 'h-full bg-safe transition-all duration-300';
+        bar.style.width = '84%';
+        vText.textContent = lang === 'hi' ? 'सुरक्षित कैश-फ़्लो' : 'Healthy Cash Flow';
+      }
+    }
+
+    function renderStressTestUI() {
+      const city = CITIES[currentCity];
+      const trade = TRADES[activeTrade];
+      const cityName = lang === 'hi' ? city.nameHi : city.nameEn;
+      const tradeName = lang === 'hi' ? trade.labelHi : trade.labelEn;
+
+      document.getElementById('detected-trade-tag').textContent = tradeName;
+      document.getElementById('benchmark-location-label').textContent = `${cityName} (${city.pin}) · ${tradeName}`;
+
+      // Benchmark Strip
+      document.getElementById('benchmark-strip').innerHTML = trade.benchmarks(city).map(b => `
+        <div class="p-4">
+          <div class="text-xs text-inkSub">${lang === 'hi' ? b.labelHi : b.labelEn}</div>
+          <div class="font-mono text-base font-bold text-ink mt-1">${b.val}</div>
+        </div>
+      `).join('');
+
+      // Critics
+      renderCritics();
+
+      // Action Cards
+      const redItems = lang === 'hi' ? trade.redHi : trade.redEn;
+      const amberItems = lang === 'hi' ? trade.amberHi : trade.amberEn;
+      const greenItems = lang === 'hi' ? trade.greenHi : trade.greenEn;
+
+      document.getElementById('red-list').innerHTML = redItems.map(item => `
+        <li class="flex items-start gap-2"><span class="font-mono text-risk font-bold">×</span><span>${item}</span></li>
+      `).join('');
+
+      document.getElementById('amber-list').innerHTML = amberItems.map(item => `
+        <li class="flex items-start gap-2"><span class="font-mono text-amberCard font-bold">₹</span><span>${item}</span></li>
+      `).join('');
+
+      document.getElementById('green-checklist').innerHTML = greenItems.map((item, idx) => {
+        const done = checkedActions.has(idx);
+        return `
+          <label class="flex items-start gap-2.5 p-2.5 rounded-md border ${done ? 'border-safe bg-white' : 'border-safe-border bg-white/70'} cursor-pointer text-sm">
+            <input type="checkbox" ${done ? 'checked' : ''} onchange="toggleGreenCheck(${idx})" class="mt-1 accent-[#1B6540]" />
+            <span class="${done ? 'line-through text-inkMuted' : 'text-ink'}">${item}</span>
+          </label>
+        `;
+      }).join('');
+      document.getElementById('checklist-progress').textContent = `${checkedActions.size} / ${greenItems.length} ${lang === 'hi' ? 'पूर्ण' : 'Done'}`;
+
+      updateReadinessUI();
+      recalcUE();
+    }
+
+    function renderCritics() {
+      const city = CITIES[currentCity];
+      const trade = TRADES[activeTrade];
+      const critics = lang === 'hi' ? trade.criticsHi(city) : trade.criticsEn(city);
+
+      document.getElementById('critics-grid').innerHTML = critics.map((c, idx) => {
+        const isAddressed = addressedCritics.has(idx);
+        const isSpeaking = currentSpeakingId === `critic-${idx}`;
+        return `
+          <div class="bg-white border border-rule rounded-lg p-4 flex flex-col justify-between gap-4">
+            <div>
+              <div class="flex items-center justify-between gap-2 pb-2.5 border-b border-rule mb-3">
+                <span class="font-mono text-[11px] font-semibold uppercase text-inkSub">${c.role}</span>
+                <span class="font-mono text-[11px] font-semibold px-2 py-0.5 rounded border ${isAddressed ? 'bg-safe-bg text-safe border-safe-border' : 'bg-risk-bg text-risk border-risk-border'}">
+                  ${isAddressed ? (lang === 'hi' ? 'उत्तर दिया' : 'Addressed') : (lang === 'hi' ? 'जवाब दें' : 'Needs Answer')}
+                </span>
+              </div>
+              <h4 class="text-sm font-bold text-ink mb-1.5">${c.name}</h4>
+              <p class="text-sm text-inkSub leading-relaxed">"${c.text}"</p>
+            </div>
+
+            <div class="space-y-2.5 pt-2 border-t border-rule">
+              <button onclick="toggleSpeak('${c.text.replace(/'/g, "\\'")}', 'critic-${idx}')" class="w-full py-1.5 px-3 rounded border border-rule bg-cotton hover:bg-white text-xs font-semibold text-ink transition-colors">
+                ${isSpeaking ? (lang === 'hi' ? 'रोकें (Stop)' : 'Stop Audio') : (lang === 'hi' ? 'आवाज़ में सुनें' : 'Listen Aloud')}
+              </button>
+              <div class="flex gap-1.5">
+                <input id="critic-reply-${idx}" type="text" placeholder="${lang === 'hi' ? 'अपना जवाब लिखें या बोलें...' : 'Type or speak defense...'}" class="flex-1 min-w-0 rounded border border-rule bg-cotton px-2.5 py-1.5 text-xs text-ink focus:bg-white focus:border-ink focus:outline-none" />
+                <button onclick="toggleSpeechRecognition('critic-reply-${idx}')" class="px-2 rounded border border-rule bg-cotton hover:bg-white text-risk" title="Speak Reply">
+                  <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                    <rect x="9" y="2" width="6" height="11" rx="3" />
+                    <path d="M5 10a7 7 0 0 0 14 0M12 17v4" stroke-linecap="round" />
+                  </svg>
+                </button>
+                <button onclick="submitCriticAnswer(${idx})" class="px-2.5 py-1.5 rounded bg-ink hover:bg-[#2E2924] text-white text-xs font-semibold">
+                  ${lang === 'hi' ? 'भेजें' : 'Send'}
+                </button>
+              </div>
+              ${isAddressed ? `<div class="text-xs text-safe font-medium">${lang === 'hi' ? 'अच्छा सुधार — इससे आपका कैश-फ़्लो सुरक्षित होगा।' : 'Noted — this directly reduces early launch risk.'}</div>` : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function submitCriticAnswer(idx) {
+      const input = document.getElementById(`critic-reply-${idx}`);
+      if (!input.value.trim()) {
+        input.value = lang === 'hi' ? 'एडवांस UPI और थोक खरीद से लागत कम करूँगा।' : 'Will enforce prepaid UPI and join a local bulk pool.';
+      }
+      if (!addressedCritics.has(idx)) {
+        addressedCritics.add(idx);
+        readinessScore = Math.min(96, readinessScore + 11);
+      }
+      renderCritics();
+      updateReadinessUI();
+      showToast(lang === 'hi' ? 'जवाब दर्ज — तैयारी स्कोर बढ़ा!' : 'Defense recorded — Readiness score improved!', 'safe');
+    }
+
+    function toggleGreenCheck(idx) {
+      if (checkedActions.has(idx)) checkedActions.delete(idx);
+      else checkedActions.add(idx);
+      renderStressTestUI();
+    }
+
+    function updateReadinessUI() {
+      const score = Math.min(100, readinessScore + checkedActions.size * 2);
+      document.getElementById('readiness-score').textContent = `${score}/100`;
+      document.getElementById('readiness-bar').style.width = `${score}%`;
+    }
+
+    function speakCard(type) {
+      const trade = TRADES[activeTrade];
+      const list = type === 'red' ? (lang === 'hi' ? trade.redHi : trade.redEn)
+        : type === 'amber' ? (lang === 'hi' ? trade.amberHi : trade.amberEn)
+        : (lang === 'hi' ? trade.greenHi : trade.greenEn);
+      toggleSpeak(list.join('. '), `card-${type}`);
+    }
+
+    function transferToForms() {
+      importFromStressTest();
+      switchTab(2);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // =========================================================================
+    // 7. TAB 2: VOICE TO COMPLIANT FORMS (2026 SCHEMES)
+    // =========================================================================
+    function renderSchemeTabs() {
+      document.getElementById('scheme-tabs').innerHTML = SCHEMES.map(s => {
+        const active = s.id === selectedScheme;
+        return `
+          <button onclick="selectScheme('${s.id}')" class="text-left p-3 rounded-md border transition-colors ${active ? 'border-indigoCard bg-indigoCard-bg text-indigoCard' : 'border-rule bg-cotton text-ink hover:bg-white'}">
+            <div class="text-xs sm:text-sm font-bold">${lang === 'hi' ? s.nameHi : s.nameEn}</div>
+            <div class="text-[11px] opacity-80 mt-0.5">${lang === 'hi' ? s.subHi : s.subEn}</div>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function selectScheme(id) {
+      selectedScheme = id;
+      renderSchemeTabs();
+      updateOfficialDraft();
+    }
+
+    function setFormOption(type, val) {
+      if (type === 'category') formCategory = val;
+      if (type === 'area') formArea = val;
+      renderFormChips();
+      updateOfficialDraft();
+    }
+
+    function renderFormChips() {
+      document.querySelectorAll('.cat-chip').forEach(btn => {
+        const active = btn.getAttribute('data-val') === formCategory;
+        btn.className = `cat-chip px-3 py-2 rounded-md border text-xs font-medium text-left ${active ? 'border-indigoCard bg-indigoCard-bg text-indigoCard font-semibold' : 'border-rule bg-cotton text-inkSub hover:bg-white'}`;
+      });
+      document.querySelectorAll('.area-chip').forEach(btn => {
+        const active = btn.getAttribute('data-val') === formArea;
+        btn.className = `area-chip px-3 py-2 rounded-md border text-xs font-medium text-left ${active ? 'border-indigoCard bg-indigoCard-bg text-indigoCard font-semibold' : 'border-rule bg-cotton text-inkSub hover:bg-white'}`;
+      });
+    }
+
+    function setLoanQuick(amt) {
+      document.getElementById('f-loan').value = amt;
+      updateOfficialDraft();
+    }
+
+    function importFromStressTest() {
+      const cap = parseInt(document.getElementById('ue-cap-num').value, 10) || 45000;
+      const sell = parseInt(document.getElementById('ue-sell-num').value, 10) || 85;
+      const units = parseInt(document.getElementById('ue-units-num').value, 10) || 28;
+      document.getElementById('f-loan').value = cap;
+      document.getElementById('f-rev').value = sell * units * 26;
+      updateOfficialDraft();
+      showToast(lang === 'hi' ? 'जाँच के आंकड़े फॉर्म में भर दिए गए!' : 'Imported numbers from Stress Test', 'safe');
+    }
+
+    function updateOfficialDraft() {
+      const scheme = SCHEMES.find(s => s.id === selectedScheme);
+      const city = CITIES[currentCity];
+      const trade = TRADES[activeTrade];
+      const name = document.getElementById('f-name').value.trim() || 'Sunita Sharma';
+      const loan = parseInt(document.getElementById('f-loan').value, 10) || 50000;
+      const rev = parseInt(document.getElementById('f-rev').value, 10) || 60000;
+      const premises = document.getElementById('f-premises').value;
+
+      // Accurate 2026 Tier & Subsidy Calculation
+      let tierBadge = 'VERIFIED DRAFT';
+      let benefitText = lang === 'hi' ? scheme.feeHi : scheme.feeEn;
+
+      if (selectedScheme === 'mudra') {
+        if (loan <= 50000) {
+          tierBadge = 'SHISHU (≤ ₹50,000)';
+          benefitText = 'Collateral-Free · ₹0 Processing Fee';
+        } else if (loan <= 500000) {
+          tierBadge = 'KISHOR (₹50K – ₹5L)';
+          benefitText = 'Collateral-Free · Mudra Guarantee';
+        } else if (loan <= 1000000) {
+          tierBadge = 'TARUN (₹5L – ₹10L)';
+          benefitText = 'Collateral-Free · Growth Tier';
+        } else {
+          tierBadge = 'TARUN PLUS (₹10L – ₹20L)';
+          benefitText = 'For Repaid Tarun Borrowers';
+        }
+      } else if (selectedScheme === 'pmegp') {
+        const isSpecial = formCategory !== 'General';
+        const pct = isSpecial ? (formArea === 'Rural' ? 35 : 25) : (formArea === 'Rural' ? 25 : 15);
+        const subsidyAmt = Math.round(loan * (pct / 100));
+        tierBadge = `PMEGP ${pct}% SUBSIDY`;
+        benefitText = `Margin Subsidy: ₹${subsidyAmt.toLocaleString('en-IN')} (${pct}%)`;
+      } else if (selectedScheme === 'fssai') {
+        tierBadge = 'FSSAI BASIC (FORM A)';
+        benefitText = 'Official Fee: ₹100 / year';
+      } else if (selectedScheme === 'udyam') {
+        tierBadge = 'MICRO ENTERPRISE';
+        benefitText = '₹0 Fee · Instant Certificate';
+      } else if (selectedScheme === 'gst') {
+        const annualRev = rev * 12;
+        tierBadge = annualRev > 2000000 ? 'GST RECOMMENDED' : 'EXEMPT (< ₹20L/YR)';
+        benefitText = 'Composition Option: 1% – 6%';
+      }
+
+      document.getElementById('doc-form-code').textContent = `${scheme.id.toUpperCase()} · 2026 OFFICIAL DRAFT`;
+      document.getElementById('doc-title').textContent = `${lang === 'hi' ? scheme.nameHi : scheme.nameEn} — ${lang === 'hi' ? 'आवेदन ड्राफ्ट' : 'Application Packet'}`;
+      document.getElementById('doc-tier-badge').textContent = tierBadge;
+      document.getElementById('doc-applicant').textContent = `${name} (${formCategory} · ${formArea})`;
+      document.getElementById('doc-nic').textContent = trade.nic;
+      document.getElementById('doc-location').textContent = `${city.nameEn} (${city.pin}) · ${premises}`;
+      document.getElementById('doc-benefit').textContent = benefitText;
+
+      // 12-Month Projected P&L
+      const cogs = Math.round(rev * 0.56);
+      const opex = Math.round(rev * 0.17);
+      const surplus = rev - cogs - opex;
+      document.getElementById('doc-pnl-body').innerHTML = `
+        <tr><td class="py-2 px-3 text-ink">Gross Revenue</td><td class="py-2 px-3 text-right">₹${rev.toLocaleString('en-IN')}</td><td class="py-2 px-3 text-right">₹${(rev*12).toLocaleString('en-IN')}</td></tr>
+        <tr><td class="py-2 px-3 text-inkSub">Direct Material &amp; Pack</td><td class="py-2 px-3 text-right">₹${cogs.toLocaleString('en-IN')}</td><td class="py-2 px-3 text-right">₹${(cogs*12).toLocaleString('en-IN')}</td></tr>
+        <tr><td class="py-2 px-3 text-inkSub">Rent, Power &amp; Opex</td><td class="py-2 px-3 text-right">₹${opex.toLocaleString('en-IN')}</td><td class="py-2 px-3 text-right">₹${(opex*12).toLocaleString('en-IN')}</td></tr>
+        <tr class="bg-safe-bg font-bold text-safe"><td class="py-2 px-3">Est. Net Surplus</td><td class="py-2 px-3 text-right">₹${surplus.toLocaleString('en-IN')}</td><td class="py-2 px-3 text-right">₹${(surplus*12).toLocaleString('en-IN')}</td></tr>
+      `;
+
+      // Estimated EMI (36 months @ 10.5% approx) vs Surplus
+      const r = 0.105 / 12;
+      const n = 36;
+      const emi = Math.round((loan * r * Math.pow(1 + r, n)) / (Math.pow(1 + r, n) - 1));
+      const emiBox = document.getElementById('doc-emi-box');
+      const safeCover = surplus >= emi * 2;
+      emiBox.className = `p-3.5 rounded-md border flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs sm:text-sm ${safeCover ? 'bg-safe-bg border-safe-border text-safe' : 'bg-risk-bg border-risk-border text-risk'}`;
+      emiBox.innerHTML = `
+        <div><strong>Est. 3-Yr EMI:</strong> <span class="font-mono font-bold">₹${emi.toLocaleString('en-IN')}/mo</span> vs <strong>Surplus:</strong> <span class="font-mono font-bold">₹${surplus.toLocaleString('en-IN')}/mo</span></div>
+        <span class="font-mono text-xs font-bold">${safeCover ? 'SAFE CASH COVER' : 'HIGH EMI BURDEN'}</span>
+      `;
+
+      // Document Checklist
+      const docs = [
+        'Aadhaar Card (Mobile OTP Linked)',
+        'PAN Card (Individual / Proprietorship)',
+        'Last 6 Months Bank Statement / Passbook',
+        'Equipment / Supplier Quotation'
+      ];
+      document.getElementById('doc-checklist').innerHTML = docs.map(d => `
+        <li class="flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-indigoCard"></span><span>${d}</span></li>
+      `).join('');
+
+      // Portal Guide
+      document.getElementById('portal-guide-title').textContent = `${lang === 'hi' ? scheme.nameHi : scheme.nameEn} — ${lang === 'hi' ? 'सीधा पोर्टल तरीका' : 'Direct Portal Steps'}`;
+      document.getElementById('portal-url-pill').textContent = scheme.url;
+      const steps = lang === 'hi' ? scheme.stepsHi : scheme.stepsEn;
+      document.getElementById('portal-steps-list').innerHTML = steps.map((st, i) => `
+        <li class="p-3.5 rounded-md bg-cotton border border-rule">
+          <div class="font-mono text-xs font-bold text-indigoCard mb-1">STEP 0${i + 1}</div>
+          <p class="text-xs sm:text-sm text-ink leading-relaxed">${st}</p>
+        </li>
+      `).join('');
+
+      document.getElementById('anti-agent-body').textContent = lang === 'hi'
+        ? `आधिकारिक पोर्टल (${scheme.url}) पर ${scheme.feeHi}। किसी भी एजेंट या बिचौलिए को फॉर्म भरने के लिए अतिरिक्त पैसे न दें।`
+        : `Official portal (${scheme.url}) charges ${scheme.feeEn}. Never pay agents or middlemen for portal data entry.`;
+    }
+
+    function copyDraftText() {
+      const title = document.getElementById('doc-title').textContent;
+      const applicant = document.getElementById('doc-applicant').textContent;
+      const nic = document.getElementById('doc-nic').textContent;
+      const benefit = document.getElementById('doc-benefit').textContent;
+      const loan = document.getElementById('f-loan').value;
+      const summary = `${title}\nApplicant: ${applicant}\nNIC Code: ${nic}\nRequested Amount: ₹${parseInt(loan, 10).toLocaleString('en-IN')}\nScheme Note: ${benefit}`;
+      safeCopy(summary, lang === 'hi' ? 'आवेदन समरी कॉपी हो गई!' : 'Application summary copied!');
+    }
+
+    // =========================================================================
+    // 8. TAB 3: PRIVATE LOCAL MICRO-NETWORK
+    // =========================================================================
+    function renderNetworkUI() {
+      const city = CITIES[currentCity];
+      const trade = TRADES[activeTrade];
+      document.getElementById('network-city-label').textContent = `${lang === 'hi' ? city.nameHi : city.nameEn} (${city.pin})`;
+
+      // Filter Chips
+      const keys = ['tiffin', 'boutique', 'spices', 'mobile'];
+      document.getElementById('network-filter-chips').innerHTML = keys.map(k => {
+        const active = k === activeTrade;
+        return `
+          <button onclick="switchNetworkTrade('${k}')" class="px-3 py-1.5 rounded-md border text-xs font-semibold transition-colors ${active ? 'border-ink bg-ink text-white' : 'border-rule bg-white text-inkSub hover:text-ink'}">
+            ${lang === 'hi' ? TRADES[k].labelHi : TRADES[k].labelEn}
+          </button>
+        `;
+      }).join('');
+
+      // A. Bulk-Buying Collectives
+      let totalSavings = 0;
+      document.getElementById('pools-grid').innerHTML = trade.pools.map(p => {
+        const joined = joinedPools.has(p.id);
+        const monthlySave = Math.round((p.solo - p.bulk) * p.qty);
+        if (joined) totalSavings += monthlySave;
+        const filledCount = p.filled + (joined ? 1 : 0);
+        const pct = Math.min(100, Math.round((filledCount / p.total) * 100));
+
+        return `
+          <div class="bg-white border border-rule rounded-lg p-4 flex flex-col justify-between gap-4">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-2">
+                <span class="font-mono text-[11px] font-semibold px-2 py-0.5 rounded bg-safe-bg text-safe border border-safe-border">SAVE ₹${monthlySave.toLocaleString('en-IN')}/MO</span>
+                <span class="font-mono text-[11px] text-inkMuted">${p.closes}</span>
+              </div>
+              <h4 class="text-sm font-bold text-ink">${p.name}</h4>
+              <div class="grid grid-cols-2 gap-2 mt-3 p-2.5 rounded bg-cotton border border-rule font-mono text-xs">
+                <div><div class="text-inkMuted text-[10px]">SOLO RATE</div><div class="font-semibold text-risk line-through">₹${p.solo}</div></div>
+                <div><div class="text-inkMuted text-[10px]">POOL RATE</div><div class="font-bold text-safe">₹${p.bulk}</div></div>
+              </div>
+              <div class="mt-3">
+                <div class="flex justify-between font-mono text-[11px] text-inkSub mb-1">
+                  <span>${filledCount} of ${p.total} founders joined</span>
+                  <span>${pct}%</span>
+                </div>
+                <div class="h-1.5 bg-cotton rounded-full overflow-hidden border border-rule">
+                  <div class="h-full bg-safe" style="width:${pct}%"></div>
+                </div>
+              </div>
+            </div>
+            <button onclick="togglePool('${p.id}', ${monthlySave})" class="w-full py-2 rounded-md text-xs font-semibold border transition-colors ${joined ? 'bg-safe-bg text-safe border-safe-border' : 'bg-ink text-white border-ink hover:bg-[#2E2924]'}">
+              ${joined ? (lang === 'hi' ? 'जुड़े हुए हैं ✓' : 'Joined Collective ✓') : (lang === 'hi' ? 'समूह में जुड़ें' : 'Join Collective')}
+            </button>
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('total-pool-savings').textContent = `₹${totalSavings.toLocaleString('en-IN')} / mo`;
+
+      // B. Direct Wholesale & Mandi Suppliers (City-grounded)
+      const suppliers = [
+        { name: city.markets[0], item: lang === 'hi' ? 'ताज़ा कच्चा माल व थोक राशन' : 'Direct Mandi Raw Materials', moq: '25 kg', adv: '18% – 22% off retail' },
+        { name: city.markets[1], item: lang === 'hi' ? 'थोक पैकेजिंग, कपड़ा व बॉक्स' : 'Wholesale Packaging & Fabrics', moq: '100 units', adv: '24% off retail' },
+        { name: city.markets[2], item: lang === 'hi' ? 'मशीनरी, टूल्स व पार्ट्स' : 'Tools, Spares & Equipment', moq: '10 units', adv: '20% off sub-dealer' }
+      ];
+
+      document.getElementById('suppliers-grid').innerHTML = suppliers.map((s, idx) => `
+        <div class="bg-white border border-rule rounded-lg p-4 flex flex-col justify-between gap-4">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <span class="font-mono text-[11px] font-semibold px-2 py-0.5 rounded bg-amberCard-bg text-amberCard border border-amberCard-border">${s.adv}</span>
+              <span class="font-mono text-[11px] text-inkMuted">MOQ: ${s.moq}</span>
+            </div>
+            <h4 class="text-sm font-bold text-ink">${s.name}</h4>
+            <p class="text-xs text-inkSub mt-1">${s.item} · ${city.nameEn}</p>
+          </div>
+          <button onclick="openSupplierModal('${s.name.replace(/'/g, "\\'")}', '${s.item.replace(/'/g, "\\'")}')" class="w-full py-2 rounded-md border border-safe-border bg-safe-bg text-safe hover:bg-[#DFEFE5] text-xs font-semibold transition-colors">
+            ${lang === 'hi' ? 'व्हाट्सएप पूछताछ संदेश' : 'WhatsApp Inquiry'}
+          </button>
+        </div>
+      `).join('');
+
+      // C. +12 Month "Second Screen" Expert Founders
+      const mentors = [
+        { id: 'mn1', name: 'Meena Joshi', area: city.areas[0], tenure: '16 months ahead', solved: 'Cleared Mudra loan without middleman & shifted 100% to UPI prepaid.' },
+        { id: 'mn2', name: 'Rajeshwari Devi', area: city.areas[1], tenure: '14 months ahead', solved: 'Cut raw material cost 22% by organizing a 10-founder local buying group.' },
+        { id: 'mn3', name: 'Harish Khandelwal', area: city.areas[2], tenure: '18 months ahead', solved: 'Eliminated dead stock & doubled daily repeat customers in 4 months.' }
+      ];
+
+      document.getElementById('mentors-grid').innerHTML = mentors.map(m => {
+        const booked = bookedMentors.has(m.id);
+        return `
+          <div class="bg-white border border-rule rounded-lg p-4 flex flex-col justify-between gap-4">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-2">
+                <span class="font-mono text-[11px] font-semibold px-2 py-0.5 rounded bg-indigoCard-bg text-indigoCard border border-indigoCard-border">${m.tenure}</span>
+                <span class="text-xs text-inkMuted">${m.area}</span>
+              </div>
+              <h4 class="text-sm font-bold text-ink">${m.name}</h4>
+              <p class="text-xs text-inkSub mt-1.5 leading-relaxed">${m.solved}</p>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <button onclick="openMentorScriptModal('${m.name}', '${m.solved.replace(/'/g, "\\'")}')" class="py-2 px-2 rounded-md border border-rule bg-cotton hover:bg-white text-ink text-xs font-semibold">
+                ${lang === 'hi' ? 'वॉइस स्क्रिप्ट' : 'Voice Intro Script'}
+              </button>
+              <button onclick="toggleMentorBooking('${m.id}', '${m.name}')" class="py-2 px-2 rounded-md text-xs font-semibold border transition-colors ${booked ? 'bg-safe-bg text-safe border-safe-border' : 'bg-indigoCard text-white border-indigoCard hover:bg-[#162C50]'}">
+                ${booked ? (lang === 'hi' ? 'बुक हो गया ✓' : 'Requested ✓') : (lang === 'hi' ? '10-मिनट कॉल' : 'Request 10-Min Call')}
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function switchNetworkTrade(k) {
+      activeTrade = k;
+      renderNetworkUI();
+    }
+
+    function togglePool(id, saveAmt) {
+      if (joinedPools.has(id)) {
+        joinedPools.delete(id);
+        showToast(lang === 'hi' ? 'समूह से बाहर निकले' : 'Left collective pool', 'ink');
+      } else {
+        joinedPools.add(id);
+        showToast(lang === 'hi' ? `समूह में जुड़ गए (बचत ₹${saveAmt.toLocaleString('en-IN')}/माह)` : `Joined pool — est. ₹${saveAmt.toLocaleString('en-IN')}/mo saved`, 'safe');
+      }
+      renderNetworkUI();
+    }
+
+    function applyPoolSavingsToTab1() {
+      const trade = TRADES[activeTrade];
+      let unitReduction = 0;
+      trade.pools.forEach(p => {
+        if (joinedPools.has(p.id)) unitReduction += Math.max(2, Math.round((p.solo - p.bulk) * 0.6));
+      });
+      if (unitReduction === 0) {
+        showToast(lang === 'hi' ? 'पहले कम से कम एक सामूहिक खरीद समूह में जुड़ें।' : 'Join at least one bulk-buying pool first.', 'risk');
+        return;
+      }
+      if (appliedPoolDiscount) {
+        showToast(lang === 'hi' ? 'समूह बचत पहले ही टैब 1 में लागू है।' : 'Pool savings already applied to Tab 1.', 'ink');
+        return;
+      }
+      const currentCost = parseInt(document.getElementById('ue-cost-num').value, 10) || 50;
+      const newCost = Math.max(10, currentCost - unitReduction);
+      syncUE('cost', newCost);
+      appliedPoolDiscount = true;
+      showToast(lang === 'hi' ? `टैब 1 की यूनिट लागत ₹${unitReduction} कम हो गई!` : `Tab 1 unit cost lowered by ₹${unitReduction}!`, 'safe');
+    }
+
+    function toggleMentorBooking(id, name) {
+      if (bookedMentors.has(id)) {
+        bookedMentors.delete(id);
+      } else {
+        bookedMentors.add(id);
+        showToast(lang === 'hi' ? `${name} के साथ 10-मिनट कॉल अनुरोध भेजा गया।` : `10-min call requested with ${name}.`, 'safe');
+      }
+      renderNetworkUI();
+    }
+
+    // =========================================================================
+    // 9. MODAL CONTROLS
+    // =========================================================================
+    function openSupplierModal(supplierName, item) {
+      const city = CITIES[currentCity];
+      const msg = lang === 'hi'
+        ? `नमस्ते ${supplierName} जी,\nमैं ${city.nameHi} से बोल रहा/रही हूँ। मुझे ChowkAI लोकल फाउंडर नेटवर्क से आपका पता मिला। कृपया ${item} का आज का थोक भाव और न्यूनतम ऑर्डर बताएँ। धन्यवाद!`
+        : `Namaste ${supplierName},\nI am a local founder in ${city.nameEn} (${city.pin}) reaching out via the ChowkAI local network. Could you please share today's wholesale rate and minimum order for ${item}? Thank you!`;
+
+      document.getElementById('modal-eyebrow').textContent = lang === 'hi' ? 'व्हाट्सएप थोक संदेश' : 'WhatsApp Supplier Inquiry';
+      document.getElementById('modal-title').textContent = supplierName;
+      document.getElementById('modal-body').textContent = msg;
+      const waLink = document.getElementById('modal-whatsapp-link');
+      waLink.href = `https://wa.me/?text=${encodeURIComponent(msg)}`;
+      waLink.classList.remove('hidden');
+      document.getElementById('script-modal').classList.remove('hidden');
+    }
+
+    function openMentorScriptModal(mentorName, solved) {
+      const city = CITIES[currentCity];
+      const tradeName = lang === 'hi' ? TRADES[activeTrade].labelHi : TRADES[activeTrade].labelEn;
+      const msg = lang === 'hi'
+        ? `नमस्ते ${mentorName} जी, मैं ${city.nameHi} से ${tradeName} शुरू कर रहा/रही हूँ। मुझे पता चला कि आपने "${solved}" सफलता से हल किया है। क्या मैं इस हफ्ते आपसे 10 मिनट फ़ोन पर सलाह ले सकता/सकती हूँ?`
+        : `Namaste ${mentorName} ji, I am starting my ${tradeName} in ${city.nameEn}. I saw that you already solved: "${solved}". Would you have 10 minutes for a quick phone call this week so I can avoid early mistakes?`;
+
+      document.getElementById('modal-eyebrow').textContent = lang === 'hi' ? '10-मिनट कॉल परिचय स्क्रिप्ट' : '10-Minute Call Intro Script';
+      document.getElementById('modal-title').textContent = `To: ${mentorName}`;
+      document.getElementById('modal-body').textContent = msg;
+      document.getElementById('modal-whatsapp-link').classList.add('hidden');
+      document.getElementById('script-modal').classList.remove('hidden');
+    }
+
+    function closeModal() {
+      document.getElementById('script-modal').classList.add('hidden');
+    }
+
+    function speakModalText() {
+      toggleSpeak(document.getElementById('modal-body').textContent, 'modal-body');
+    }
+
+    function copyModalText() {
+      safeCopy(document.getElementById('modal-body').textContent);
+    }
+
+    // =========================================================================
+    // 10. INITIALIZATION
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      renderFormChips();
+      renderSchemeTabs();
+      loadDefaultUE('tiffin');
+      setLanguage('en');
+      switchTab(1);
+    });
+  </script>
+</body>
+</html>
